@@ -15,13 +15,18 @@ Use a disposable test account and Note to Self before trying a private chat. Sto
 
 ## Importing an export
 
-In WhatsApp, open the conversation’s info screen, select **Export Chat → Attach Media → Save to Files → On My iPhone**. Keep the ZIP intact. In Session Stickers open **+ → smile → Import → WhatsApp → Choose ZIP** and select the ZIP. Review the items and select those you want. The import summary reports additions, duplicates and skips. If the provider returns multiple files, select the media directly. Avoid using the share extension or the normal document button for chat archives. Those actions are for sending files.
+In WhatsApp, open the conversation’s info screen, select **Export Chat → Attach Media → Save to Files → On My iPhone**.
+
+- Choose **+ → smile → Import → WhatsApp**. The system picker opens immediately. Select one or more exported ZIPs or a dedicated export folder. Matching stickers and GIFs are saved automatically from the entire selection, including subfolders and ZIPs inside that folder. Use **Stop** to keep only the items already added. The summary counts additions, duplicates, skipped files and failures.
+- Choose **Import → Files** to review individual items before saving. You can select the same ZIP here. To remove an imported item, touch and hold it in the gallery.
+
+[iOS protects other apps’ private storage](https://support.apple.com/guide/security/security-of-runtime-process-sec15bfe098e/web). The WhatsApp option only scans [what you choose in Files](https://developer.apple.com/documentation/uikit/providing-access-to-directories). The fork saves no continuing access to the folder. WebP and GIF files from other sources can also match, so choose a dedicated folder. Avoid using the share extension or the normal document button for chat archives. Those actions are for sending files.
 
 The export may include the transcript, private photos and other people’s messages. The importer does not read the transcript contents, upload the archive or keep a copy. Delete the original export from Files yourself when finished, including Recently Deleted if appropriate. A cloud-backed Files provider can download a file on request. Choose local storage for an offline test. Never attach real exports to an issue.
 
-- WebP and static PNG go to Stickers. The GIFs tab collects original and converted GIFs. A ZIP only offers PNGs whose names indicate stickers. Animated PNG is rejected because the standard PNG upload process would drop frames.
-- For ZIPs, MP4 filenames must contain `-GIF-` to be considered. For a different naming convention, choose a clip directly in Files. Use a single silent video track of at most ten seconds. Conversion uses up to 480 pixels on the long side and 10 frames per second. Color and timing can change.
-- Per import, allow up to 250 MiB of ZIPs, 2,000 archive entries, 100 candidates and 100 MiB of streamed media. A single input is limited to 10 MB. Images are limited to 2,048 pixels per dimension, 180 frames and 40 million total frame pixels. Clips also have a source pixel budget. Session’s encrypted upload limit still applies. Split larger exports or choose individual files.
+- WebP and static PNG go to Stickers. The GIFs tab collects original and converted GIFs. ZIPs and export folders only include PNGs whose names indicate stickers. Animated PNG is rejected because the standard PNG upload process would drop frames.
+- For ZIPs and export folders, MP4 filenames must contain `-GIF-` to be considered. For a different naming convention, choose a clip directly in Files. Use a single silent video track of at most ten seconds. Conversion uses up to 480 pixels on the long side and 10 frames per second. Color and timing can change.
+- Per import, allow up to 250 MiB of ZIPs, 2,000 archive entries, 2,000 folder entries, 100 candidates and 100 MiB of streamed media. A single input is limited to 10 MB. Images are limited to 2,048 pixels per dimension, 180 frames and 40 million total frame pixels. Clips also have a source pixel budget. Session’s encrypted upload limit still applies. Split larger exports or choose individual files.
 - Names and file paths from the archive are never used as destination paths. The gallery stores selected media in the application sandbox with file protection and backup exclusion. The gallery is local to this installation. It provides no separate vault or app-level encryption for the saved library. GIF and WebP files can retain embedded metadata. Only import and send media you are comfortable sharing.
 
 ## Notifications on this iPhone
@@ -29,6 +34,10 @@ The export may include the transcript, private photos and other people’s messa
 Under **Settings → Notifications**, turn **Session Stickers notifications** on to allow local message alerts. Grant permission when iOS asks. Tap **Test local notification** to check the permission with a synthetic alert. If you previously denied it, allow alerts in iOS Settings. Turn the switch off to suppress the fork’s local alerts, sounds and badge. This clears the fork’s pending and delivered alerts and leaves stock Session, normal polling and conversation preferences alone.
 
 Message alerts follow Session’s existing mute and mention rules. Check a message from another account in a different conversation. Note to Self is excluded. Turn on Background App Refresh in iOS Settings if available. [iOS schedules background refresh](https://developer.apple.com/documentation/backgroundtasks/choosing-background-strategies-for-your-app). Refresh is not guaranteed, especially after force-quitting. [Upstream’s push limitation](https://github.com/session-foundation/session-ios/blob/55ff78ff67d52fefe2751abec5e288d7f65e463d/BUILDING.md#push-notifications) still applies. For reliable alerts when the same account is on both apps, keep stock notifications enabled and mute this fork.
+
+### Can a developer account enable remote push?
+
+An Apple Developer account can provision this fork for [Apple Push Notification service](https://developer.apple.com/documentation/usernotifications/troubleshooting-push-notifications). Session’s [push service configuration](https://github.com/session-foundation/session-push-notification-server/blob/v2/spns.ini.example) also requires a matching app topic and provider certificate. A separate service would need to handle encrypted Session notification subscriptions, protect subscription metadata and device tokens, and deliver to the correct APNs environment. It would require deliberate changes to routing, signing, registration and opt-out, followed by locked-device tests. Keep provider secrets on the server. This build uses local notifications only.
 
 ## Transport and differences from a native sticker
 

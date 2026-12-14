@@ -9,6 +9,8 @@ import SessionUIKit
 @MainActor
 final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
     UICollectionViewDelegateFlowLayout, UIDocumentPickerDelegate {
+    private let library: LocalMediaLibrary
+    private weak var whatsAppPicker: UIDocumentPickerViewController?
     private let onSearch: (LocalMediaGallery, LocalMediaKind) -> Void
     private let searchButton = UIButton(type: .system)
     private let onSelect: (LocalMediaItem) -> Void
@@ -37,8 +39,10 @@ final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
     private var selectedKind: LocalMediaKind { tabs.selectedSegmentIndex == 0 ? .sticker : .gif }
     private var visibleItems: [LocalMediaItem] { savedItems.filter { $0.kind == selectedKind } }
 
-    init(onSearch: @escaping (LocalMediaGallery, LocalMediaKind) -> Void,
+    init(library: LocalMediaLibrary = .shared,
+         onSearch: @escaping (LocalMediaGallery, LocalMediaKind) -> Void,
          onSelect: @escaping (LocalMediaItem) -> Void) {
+        self.library = library
         self.onSearch = onSearch
         self.onSelect = onSelect
         super.init(nibName: nil, bundle: nil)
@@ -53,14 +57,19 @@ final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
         navigationItem.leftBarButtonItem = UIBarButtonItem(
             barButtonSystemItem: .close, target: self, action: #selector(close)
         )
-        let importMenu = UIMenu(children: [
-            UIAction(title: "WhatsApp", image: UIImage(systemName: "bubble.left.and.bubble.right")) { [weak self] _ in
-                self?.showWhatsAppInstructions()
-            },
-            UIAction(title: "Files", image: UIImage(systemName: "folder")) { [weak self] _ in
-                self?.pickFiles(forWhatsApp: false)
-            }
-        ])
+        let whatsApp = UIAction(title: "WhatsApp", image: UIImage(systemName: "bubble.left.and.bubble.right")) { [weak self] _ in
+            self?.pickFiles(forWhatsApp: true)
+        }
+        let files = UIAction(title: "Files", image: UIImage(systemName: "folder")) { [weak self] _ in
+            self?.pickFiles(forWhatsApp: false)
+        }
+        if #available(iOS 16.0, *) {
+            whatsApp.subtitle = "Auto-save stickers and GIFs from ZIPs or a folder"
+            files.subtitle = "Review and choose what to save"
+        } else {
+            whatsApp.title = "WhatsApp (auto-save)"
+        }
+        let importMenu = UIMenu(children: [whatsApp, files])
         navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Import", image: nil, primaryAction: nil, menu: importMenu)
         navigationItem.rightBarButtonItem?.accessibilityIdentifier = "importLocalMedia"
         tabs.selectedSegmentIndex = 0
@@ -147,9 +156,9 @@ final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
     @objc private func tabChanged() { refresh() }
 
     private func reloadItems() {
-        Task { [weak self] in
+        Task { [weak self, library] in
             do {
-                let items: [LocalMediaItem] = try await LocalMediaLibrary.shared.items()
+                let items: [LocalMediaItem] = try await library.items()
                 self?.savedItems = items
                 self?.refresh()
             } catch { self?.showError("Your saved media could not be loaded.") }
@@ -164,79 +173,70 @@ final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
         emptyLabel.isHidden = !empty
         emptyImportButton.isHidden = !empty
         emptyLabel.text = selectedKind == .sticker
-            ? "Import a WebP, PNG or WhatsApp chat ZIP from Files."
-            : "Import a GIF, short silent MP4 or WhatsApp chat ZIP from Files."
+            ? "Import a WebP, PNG or WhatsApp export."
+            : "Import a GIF, short silent MP4 or WhatsApp export."
         navigationItem.rightBarButtonItem?.isEnabled = !isImporting
         emptyImportButton.isEnabled = !isImporting
         if isImporting { spinner.startAnimating() } else { spinner.stopAnimating() }
     }
 
-    private func showWhatsAppInstructions() {
-        let alert = UIAlertController(
-            title: "Import from WhatsApp",
-            message: "In WhatsApp, open the chat info and choose Export Chat → Attach Media → Save to Files.\n\nSelect the ZIP without unzipping it. Only the media you select will be saved. The original ZIP in Files still contains your chat.",
-            preferredStyle: .alert
-        )
-        alert.addAction(UIAlertAction(title: "Choose ZIP", style: .default) { [weak self] _ in
-            self?.pickFiles(forWhatsApp: true)
-        })
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-        present(alert, animated: true)
-    }
-
     func documentPicker(forWhatsApp: Bool) -> UIDocumentPickerViewController {
-        let types: [UTType] = forWhatsApp ? [.zip] : [.webP, .png, .gif, .mpeg4Movie, .zip]
+        let types: [UTType] = forWhatsApp ? [.zip, .folder] : [.webP, .png, .gif, .mpeg4Movie, .zip]
         let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: false)
         picker.delegate = self
-        picker.allowsMultipleSelection = !forWhatsApp
+        picker.allowsMultipleSelection = true
+        if forWhatsApp {
+            picker.title = "Choose WhatsApp exports"
+            whatsAppPicker = picker
+        }
         return picker
     }
 
     private func pickFiles(forWhatsApp: Bool) {
-        guard !isImporting else { return }
-        if let alert = presentedViewController as? UIAlertController {
-            alert.dismiss(animated: true) { [weak self] in
-                self?.pickFiles(forWhatsApp: forWhatsApp)
-            }
-            return
-        }
+        guard !isImporting, presentedViewController == nil else { return }
         present(documentPicker(forWhatsApp: forWhatsApp), animated: true)
     }
 
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         guard !urls.isEmpty, !isImporting else { return }
+        let automatic = controller === whatsAppPicker
         // A small local image can finish decoding before Files has dismissed.
         // Present the review only after UIKit returns the gallery to the screen.
         if controller.isBeingDismissed, let transition = controller.transitionCoordinator,
            transition.animate(alongsideTransition: nil, completion: { [weak self] context in
-               if !context.isCancelled { self?.beginImport(urls) }
+               if !context.isCancelled { self?.beginImport(urls, automatic: automatic) }
            }) { return }
         if controller.presentingViewController != nil, !controller.isBeingDismissed {
-            controller.dismiss(animated: true) { [weak self] in self?.beginImport(urls) }
+            controller.dismiss(animated: true) { [weak self] in self?.beginImport(urls, automatic: automatic) }
         } else {
-            beginImport(urls)
+            beginImport(urls, automatic: automatic)
         }
     }
 
-    private func beginImport(_ urls: [URL]) {
+    private func beginImport(_ urls: [URL], automatic: Bool) {
         guard !isImporting else { return }
         isImporting = true
         refresh()
         intake = Task { [weak self] in
             do {
-                let batch = try await LocalMediaImporter.load(urls)
+                let batch = try await LocalMediaImporter.load(urls, whatsApp: automatic)
                 guard let self, !Task.isCancelled else { return }
                 self.isImporting = false
                 self.refresh()
                 guard self.viewIfLoaded?.window != nil else { return }
-                if batch.candidates.count == 1, let item = batch.candidates.first, !item.isClip,
+                if automatic && batch.candidates.isEmpty {
+                    let reasons = batch.skipped.keys.sorted().map { "\($0) (\(batch.skipped[$0] ?? 0))" }.joined(separator: ", ")
+                    self.showError("No supported stickers or GIFs found.\n" + reasons, title: "Import summary")
+                    return
+                }
+                if !automatic, batch.candidates.count == 1, let item = batch.candidates.first, !item.isClip,
                    batch.skipped.isEmpty, urls.count == 1, urls[0].pathExtension.lowercased() != "zip" {
                     let preview = LocalMediaImportPreview(data: item.data, kind: item.kind) { [weak self] in
                         self?.saveConfirmedMedia(item.data, kind: item.kind)
                     }
                     self.present(UINavigationController(rootViewController: preview), animated: true)
                 } else {
-                    let review = LocalMediaBatchReview(batch: batch) { [weak self] kind, summary in
+                    let review = LocalMediaBatchReview(batch: batch, library: self.library, automatic: automatic) { [weak self] kind, summary in
                         guard let self else { return }
                         if let kind { self.tabs.selectedSegmentIndex = kind == .gif ? 1 : 0 }
                         self.reloadItems()
@@ -258,9 +258,9 @@ final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
     private func saveConfirmedMedia(_ data: Data, kind: LocalMediaKind) {
         isImporting = true
         refresh()
-        Task { [weak self] in
+        Task { [weak self, library] in
             do {
-                let added: LocalMediaItem? = try await LocalMediaLibrary.shared.save(data)
+                let added: LocalMediaItem? = try await library.save(data)
                 guard let self: LocalMediaGallery = self else { return }
                 self.isImporting = false
                 self.tabs.selectedSegmentIndex = kind == .sticker ? 0 : 1
@@ -290,7 +290,7 @@ final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
         alert.addAction(UIAlertAction(title: "Remove", style: .destructive) { [weak self] _ in
             Task { @MainActor [weak self] in
                 do {
-                    try await LocalMediaLibrary.shared.remove(item)
+                    try await self?.library.remove(item)
                     self?.reloadItems()
                 } catch { self?.showError("The saved item could not be removed.", title: "Remove unavailable") }
             }

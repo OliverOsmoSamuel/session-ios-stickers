@@ -10,6 +10,40 @@ import ZIPFoundation
 class LocalMediaImporterSpec: AsyncSpec {
     override class func spec() {
         describe("local media batch intake") {
+            it("scans only selected exports, skips links and ignores ordinary photos and videos") {
+                let root = try temporaryRoot()
+                defer { try? FileManager.default.removeItem(at: root) }
+                let folder = root.appendingPathComponent("export", isDirectory: true)
+                let nested = folder.appendingPathComponent("Media", isDirectory: true)
+                try FileManager.default.createDirectory(at: nested, withIntermediateDirectories: true)
+                let outside = root.appendingPathComponent("outside.webp")
+                try webp.write(to: outside)
+                try FileManager.default.createSymbolicLink(at: nested.appendingPathComponent("link.webp"), withDestinationURL: outside)
+                try webp.write(to: nested.appendingPathComponent("_chat.txt"))
+                try webp.write(to: nested.appendingPathComponent("video.mp4"))
+                try png.write(to: nested.appendingPathComponent("photo.png"))
+                try png.write(to: nested.appendingPathComponent("spoof.webp"))
+                try png.write(to: nested.appendingPathComponent("STK-sample.png"))
+                _ = try zip(folder, entries: [("reaction.webp", webp), ("_chat.txt", webp)])
+                let batch = try await LocalMediaImporter.load([folder], whatsApp: true)
+                expect(batch.candidates.count).to(equal(2))
+                expect(batch.candidates.map { $0.data }).to(contain(webp, png))
+                expect(batch.skipped.values.reduce(0, +)).to(equal(6))
+                let manual = try await LocalMediaImporter.load([folder])
+                expect(manual.candidates).to(beEmpty())
+            }
+
+            it("accepts several WhatsApp ZIPs together without admitting unrelated archive media") {
+                let root = try temporaryRoot()
+                defer { try? FileManager.default.removeItem(at: root) }
+                let first = try zip(root, entries: [("a.webp", webp), ("_chat.txt", webp)])
+                let copy = root.appendingPathComponent("other.zip")
+                try FileManager.default.copyItem(at: first, to: copy)
+                let batch = try await LocalMediaImporter.load([first, copy], whatsApp: true)
+                expect(batch.candidates.map { $0.data }).to(equal([webp, webp]))
+                expect(batch.skipped["Unrelated file"]).to(equal(2))
+            }
+
             it("validates explicitly selected files by content and never returns their names") {
                 let root: URL = try temporaryRoot()
                 defer { try? FileManager.default.removeItem(at: root) }

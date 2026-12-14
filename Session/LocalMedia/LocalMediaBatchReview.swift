@@ -4,9 +4,11 @@ import UIKit
 import SDWebImage
 import SessionUIKit
 
-/// A transient review: only explicitly selected candidates enter the protected library.
+/// Review individual files or show progress while saving the chosen WhatsApp exports.
 @MainActor
 final class LocalMediaBatchReview: UIViewController, UITableViewDataSource, UITableViewDelegate {
+    private let library: LocalMediaLibrary
+    private let automatic: Bool
     private let batch: LocalMediaBatch
     private let onComplete: (LocalMediaKind?, String) -> Void
     private let table: UITableView = UITableView(frame: .zero, style: .plain)
@@ -23,7 +25,9 @@ final class LocalMediaBatchReview: UIViewController, UITableViewDataSource, UITa
     private var stopRequested: Bool = false
     private var completed: Bool = false
 
-    init(batch: LocalMediaBatch, onComplete: @escaping (LocalMediaKind?, String) -> Void) {
+    init(batch: LocalMediaBatch, library: LocalMediaLibrary, automatic: Bool, onComplete: @escaping (LocalMediaKind?, String) -> Void) {
+        self.library = library
+        self.automatic = automatic
         self.batch = batch
         self.onComplete = onComplete
         super.init(nibName: nil, bundle: nil)
@@ -35,7 +39,7 @@ final class LocalMediaBatchReview: UIViewController, UITableViewDataSource, UITa
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Review import"
+        title = automatic ? "Importing from WhatsApp" : "Review import"
         view.themeBackgroundColor = .backgroundPrimary
         isModalInPresentation = true
         navigationController?.isModalInPresentation = true
@@ -48,7 +52,7 @@ final class LocalMediaBatchReview: UIViewController, UITableViewDataSource, UITa
         explanation.numberOfLines = 0
         explanation.themeTextColor = .textSecondary
         table.register(LocalMediaReviewCell.self, forCellReuseIdentifier: "LocalMediaReviewCell")
-        table.dataSource = self
+        if !automatic { table.dataSource = self }
         table.delegate = self
         table.rowHeight = UITableView.automaticDimension
         table.estimatedRowHeight = 128
@@ -64,7 +68,12 @@ final class LocalMediaBatchReview: UIViewController, UITableViewDataSource, UITa
         importButton.titleLabel?.adjustsFontForContentSizeCategory = true
         importButton.addTarget(self, action: #selector(importSelected), for: .touchUpInside)
         importButton.accessibilityIdentifier = "importSelectedLocalMedia"
-        let stack: UIStackView = UIStackView(arrangedSubviews: [explanation, table, status, importButton])
+        let stack = UIStackView(arrangedSubviews: automatic
+            ? [explanation, status, UIView()]
+            : [explanation, table, status, importButton])
+        if automatic {
+            explanation.text = "Saving stickers and GIFs on this device. Your original files stay in Files."
+        }
         stack.axis = .vertical
         stack.spacing = 12
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -77,6 +86,12 @@ final class LocalMediaBatchReview: UIViewController, UITableViewDataSource, UITa
             importButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44)
         ])
         updateSelection()
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard automatic, !importing, !completed else { return }
+        startImport(indices: Array(batch.candidates.indices))
     }
 
     private func intakeSummary() -> String {
@@ -110,11 +125,14 @@ final class LocalMediaBatchReview: UIViewController, UITableViewDataSource, UITa
 
     @objc private func importSelected() {
         guard !importing, !selected.isEmpty, selected.isSubset(of: readyPreviews) else { return }
+        startImport(indices: selected.sorted())
+    }
+
+    private func startImport(indices: [Int]) {
         importing = true
         updateSelection()
         navigationItem.leftBarButtonItem?.title = "Stop"
-        explanation.text = "Importing the selected items locally. Stop keeps items already imported and discards the remaining candidates."
-        let indices: [Int] = selected.sorted()
+        explanation.text = "Saving on this device. Stop keeps items already added. Original files stay in Files."
         importTask = Task { [weak self] in
             guard let self: LocalMediaBatchReview = self else { return }
             var added: Int = 0
@@ -132,7 +150,7 @@ final class LocalMediaBatchReview: UIViewController, UITableViewDataSource, UITa
                         : candidate.data
                     try Task.checkCancellation()
                     guard !self.stopRequested else { break }
-                    let item: LocalMediaItem? = try await LocalMediaLibrary.shared.save(data)
+                    let item: LocalMediaItem? = try await self.library.save(data)
                     if let item: LocalMediaItem = item {
                         added += 1
                         lastKind = item.kind
@@ -150,7 +168,7 @@ final class LocalMediaBatchReview: UIViewController, UITableViewDataSource, UITa
             }
             let failed: Int = failures.values.reduce(0, +)
             let skipped: Int = self.batch.skipped.values.reduce(0, +)
-            var message: String = "\(added) imported. \(duplicates) duplicates. \(failed) failed. \(skipped) skipped during intake."
+            var message: String = "Imported \(added) · Duplicates \(duplicates) · Failed \(failed) · Skipped \(skipped)"
             if self.stopRequested || Task.isCancelled {
                 message = "Import stopped. " + message
                 message += " \(indices.count - processed) selected items were not processed."

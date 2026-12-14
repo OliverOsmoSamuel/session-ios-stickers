@@ -1,6 +1,6 @@
 # Session Stickers for iOS · unofficial fork
 
-This independent fork adds one smile button for **Stickers** and **GIFs**, optional Giphy search in both tabs and selected-media import from Files and WhatsApp chat ZIPs. It sends ordinary Session attachments. The fork supports local notifications with an independent mute switch. Production push is unavailable. This project is unaffiliated with Session Technology Foundation and WhatsApp.
+This independent fork adds one smile button for **Stickers** and **GIFs**, optional Giphy search in both tabs and manual import from Files and automatic import from selected WhatsApp ZIPs or export folders. It sends ordinary Session attachments. The fork supports local notifications with an independent mute switch. Production push is unavailable. This project is unaffiliated with Session Technology Foundation and WhatsApp.
 
 [Import and signing guide](STICKERS.md) · [Fork issues](https://github.com/OliverOsmoSamuel/session-ios-stickers/issues) · [Development PR](https://github.com/OliverOsmoSamuel/session-ios-stickers/pull/4) · [GPLv3 license](LICENSE)
 

@@ -27,7 +27,7 @@ class LocalMediaAttachmentSpec: AsyncSpec {
             }
         }
 
-        it("shows the local WhatsApp export instructions before asking for a ZIP") {
+        it("opens WhatsApp import directly and automatically saves only supported media") {
             try await testWhatsAppMenu()
         }
 
@@ -77,7 +77,16 @@ class LocalMediaAttachmentSpec: AsyncSpec {
     private static func testWhatsAppMenu() async throws {
         let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
         let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow()
-        let gallery = LocalMediaGallery(onSearch: { _, _ in fail("No online search") }) { _ in fail("No send") }
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let source = root.appendingPathComponent("export", isDirectory: true)
+        try FileManager.default.createDirectory(at: source, withIntermediateDirectories: true)
+        let bytes = Data(base64Encoded: "UklGRh4AAABXRUJQVlA4TBEAAAAvAUAAEA8Q8x/zH4wJiOh/BAA=")!
+        try bytes.write(to: source.appendingPathComponent("one.webp"))
+        try bytes.write(to: source.appendingPathComponent("two.webp"))
+        try bytes.write(to: source.appendingPathComponent("_chat.txt"))
+        let library = LocalMediaLibrary(root: root.appendingPathComponent("library", isDirectory: true))
+        let gallery = LocalMediaGallery(library: library, onSearch: { _, _ in fail("No online search") }) { _ in fail("No send") }
         let navigation = UINavigationController(rootViewController: gallery)
         window.rootViewController = navigation
         window.isHidden = false
@@ -95,11 +104,24 @@ class LocalMediaAttachmentSpec: AsyncSpec {
         let whatsapp = UIButton(type: .system, primaryAction: action)
         whatsapp.sendActions(for: .primaryActionTriggered)
         for _ in 0..<100 where gallery.presentedViewController == nil { try await Task.sleep(nanoseconds: 50_000_000) }
-        guard let dialog = gallery.presentedViewController as? UIAlertController else {
-            return fail("Missing WhatsApp export guidance")
+        guard let picker = gallery.presentedViewController as? UIDocumentPickerViewController else {
+            return fail("WhatsApp must open the system picker immediately")
         }
-        expect(dialog.message).to(contain("Attach Media"))
-        expect(dialog.actions.first?.title).to(equal("Choose ZIP"))
+        expect(picker.allowsMultipleSelection).to(beTrue())
+        for _ in 0..<100 where picker.isBeingPresented { try await Task.sleep(nanoseconds: 50_000_000) }
+        gallery.documentPicker(picker, didPickDocumentsAt: [source])
+        for _ in 0..<200 {
+            if let summary = gallery.presentedViewController as? UIAlertController {
+                expect(summary.title).to(equal("Import summary"))
+                expect(summary.message).to(contain("Imported 1 · Duplicates 1 · Failed 0 · Skipped 1"))
+                let items = try await library.items()
+                expect(items.count).to(equal(1))
+                expect(items.first?.kind).to(equal(.sticker))
+                return
+            }
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+        fail("Expected an automatic import without a second confirmation")
     }
 
     @MainActor
@@ -129,8 +151,9 @@ class LocalMediaAttachmentSpec: AsyncSpec {
               let button = gallery.navigationItem.rightBarButtonItem,
               let actions = button.menu?.children as? [UIAction],
               actions.count == 2 else { return fail("Missing import menu") }
-        expect(actions.map { $0.title }).to(equal(["WhatsApp", "Files"]))
-        expect(gallery.documentPicker(forWhatsApp: true).allowsMultipleSelection).to(beFalse())
+        expect(actions[0].title).to(beginWith("WhatsApp"))
+        expect(actions[1].title).to(equal("Files"))
+        expect(gallery.documentPicker(forWhatsApp: true).allowsMultipleSelection).to(beTrue())
         expect(tabs.titleForSegment(at: 0)).to(equal("Stickers"))
         expect(tabs.titleForSegment(at: 1)).to(equal("GIFs"))
         guard let search = gallery.view.subviews.compactMap({ $0 as? UIButton }).first(where: {

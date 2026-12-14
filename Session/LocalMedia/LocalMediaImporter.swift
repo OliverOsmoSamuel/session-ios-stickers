@@ -37,7 +37,7 @@ enum LocalMediaImporter {
                 case .invalidArchive: return "This ZIP is malformed or uses an unsupported archive structure."
                 case .encryptedArchive: return "Encrypted ZIP entries are not supported."
                 case .archiveLimit: return "The ZIP exceeds the 250 MiB limit."
-                case .entryLimit: return "The ZIP exceeds the 2,000 entry limit."
+                case .entryLimit: return "The import exceeds the 2,000 entry limit. Choose a smaller export."
                 case .outputLimit: return "The import reached its 100 MiB read limit."
                 case .candidateLimit: return "The import reached its 100 candidate limit."
                 case .mediaLimit: return "This image or clip exceeds the 10 MB limit."
@@ -45,7 +45,7 @@ enum LocalMediaImporter {
         }
     }
 
-    static func load(_ urls: [URL]) async throws -> LocalMediaBatch {
+    static func load(_ urls: [URL], whatsApp: Bool = false) async throws -> LocalMediaBatch {
         let task = Task.detached(priority: .userInitiated) { () throws -> LocalMediaBatch in
             var state: State = State()
             for (index, url) in urls.enumerated() {
@@ -69,7 +69,13 @@ enum LocalMediaImporter {
                 var coordinationError: NSError?
                 var readError: Error?
                 coordinator.coordinate(readingItemAt: url, options: .withoutChanges, error: &coordinationError) { coordinatedURL in
-                    do { try read(coordinatedURL, state: &state) }
+                    do {
+                        if whatsApp {
+                            try readExport(coordinatedURL, state: &state)
+                        } else {
+                            try read(coordinatedURL, state: &state)
+                        }
+                    }
                     catch { readError = error }
                 }
                 if let error = readError {
@@ -89,10 +95,67 @@ enum LocalMediaImporter {
         var outputBytes: Int = 0
         var archiveBytes: Int = 0
         var archiveEntries: Int = 0
+        var folderEntries: Int = 0
         mutating func skip(_ reason: String) { batch.skipped[reason, default: 0] += 1 }
     }
 
-    private static func read(_ url: URL, state: inout State) throws {
+    /// Use the same eligibility rules for zipped and expanded WhatsApp exports.
+    private struct ExportName {
+        let ext: String
+        let sticker: Bool
+        let clip: Bool
+        var eligible: Bool { ext == "webp" || ext == "gif" || (ext == "png" && sticker) || clip }
+
+        init(_ component: String) {
+            let name = component.lowercased()
+            ext = (name as NSString).pathExtension
+            sticker = name.contains("sticker") || name.hasPrefix("stk-") || name.contains("-stk-")
+            clip = ext == "mp4" && name.contains("-gif-")
+        }
+    }
+
+    /// Scope and file coordination are held by the caller for this selection only.
+    private static func readExport(_ url: URL, state: inout State) throws {
+        let keys: Set<URLResourceKey> = [.isDirectoryKey, .isSymbolicLinkKey, .isAliasFileKey, .isPackageKey]
+        let root = try url.resourceValues(forKeys: keys)
+        guard root.isSymbolicLink != true, root.isAliasFile != true, root.isPackage != true else {
+            state.skip("Unsupported selection")
+            return
+        }
+        if root.isDirectory != true {
+            guard url.pathExtension.lowercased() == "zip" else { state.skip("Expected a WhatsApp ZIP or folder"); return }
+            try read(url, state: &state)
+            return
+        }
+        var incomplete = false
+        guard let entries = FileManager.default.enumerator(
+            at: url, includingPropertiesForKeys: Array(keys), options: [.skipsHiddenFiles, .skipsPackageDescendants],
+            errorHandler: { _, _ in incomplete = true; return false }
+        ) else { state.skip("Unreadable folder"); return }
+        for case let child as URL in entries {
+            try Task.checkCancellation()
+            state.folderEntries += 1
+            guard state.folderEntries <= maximumEntries else { throw ImportError.entryLimit }
+            guard let values = try? child.resourceValues(forKeys: keys),
+                  values.isSymbolicLink != true, values.isAliasFile != true, values.isPackage != true else {
+                entries.skipDescendants()
+                state.skip("Unsupported folder entry")
+                continue
+            }
+            if values.isDirectory == true { continue }
+            let name = ExportName(child.lastPathComponent)
+            guard name.eligible || name.ext == "zip" else { state.skip("Unrelated file"); continue }
+            guard state.batch.candidates.count < maximumCandidates else { state.skip("Candidate limit"); continue }
+            guard state.outputBytes < maximumOutputBytes else { state.skip("Read limit"); continue }
+            do { try read(child, exportName: name, state: &state) }
+            catch is CancellationError { throw CancellationError() }
+            catch let limit as ImportError { throw limit }
+            catch { state.skip("Unreadable file") }
+        }
+        if incomplete { state.skip("Unreadable folder") }
+    }
+
+    private static func read(_ url: URL, exportName: ExportName? = nil, state: inout State) throws {
         let values: URLResourceValues = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey])
         guard values.isRegularFile == true, values.isSymbolicLink != true, let size = values.fileSize else {
             state.skip("Unsupported file")
@@ -102,7 +165,7 @@ enum LocalMediaImporter {
         defer { try? handle.close() }
         let prefix: Data = try handle.read(upToCount: 4) ?? Data()
         try handle.seek(toOffset: 0)
-        if url.pathExtension.lowercased() == "zip" || prefix.starts(with: [0x50, 0x4b]) {
+        if url.pathExtension.lowercased() == "zip" || (exportName == nil && prefix.starts(with: [0x50, 0x4b])) {
             guard size <= maximumArchiveBytes - state.archiveBytes else { throw ImportError.archiveLimit }
             state.archiveBytes += size
             let count: Int = try preflight(handle, size: size)
@@ -119,15 +182,12 @@ enum LocalMediaImporter {
                     continue
                 }
                 guard entry.type == .file else { continue }
-                let name: String = (entry.path as NSString).lastPathComponent.lowercased()
-                let ext: String = (name as NSString).pathExtension
-                if ["zip", "rar", "7z", "tar", "gz"].contains(ext) {
+                let name = ExportName((entry.path as NSString).lastPathComponent)
+                if ["zip", "rar", "7z", "tar", "gz"].contains(name.ext) {
                     state.skip("Nested archive")
                     continue
                 }
-                let stickerName: Bool = name.contains("sticker") || name.hasPrefix("stk-") || name.contains("-stk-")
-                let clipName: Bool = ext == "mp4" && name.contains("-gif-")
-                guard ext == "webp" || ext == "gif" || (ext == "png" && stickerName) || clipName else {
+                guard name.eligible else {
                     state.skip("Unrelated file")
                     continue
                 }
@@ -160,11 +220,11 @@ enum LocalMediaImporter {
                         state.skip("Nested archive")
                         continue
                     }
-                    if data.starts(with: [0x89, 0x50, 0x4e, 0x47]), !stickerName {
+                    if data.starts(with: [0x89, 0x50, 0x4e, 0x47]), !name.sticker {
                         state.skip("Unrelated file")
                         continue
                     }
-                    append(data, allowClip: clipName, state: &state)
+                    append(data, allowClip: name.clip, state: &state)
                 }
                 catch {
                     if error is CancellationError { throw error }
@@ -191,7 +251,11 @@ enum LocalMediaImporter {
                 guard chunk.count <= maximumCandidateBytes - data.count else { state.skip("Media size limit"); return }
                 data.append(chunk)
             }
-            append(data, allowClip: true, state: &state)
+            if let exportName, !exportName.sticker, data.starts(with: [0x89, 0x50, 0x4e, 0x47]) {
+                state.skip("Unrelated file")
+                return
+            }
+            append(data, allowClip: exportName?.clip ?? true, state: &state)
         }
     }
 
