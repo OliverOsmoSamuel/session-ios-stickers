@@ -154,6 +154,8 @@ public class SessionApp: SessionAppType {
         dependencies[singleton: .extensionHelper].deleteCache()
         dependencies[singleton: .displayPictureManager].resetStorage()
         dependencies[singleton: .attachmentManager].resetStorage()
+        LocalMediaClip.clearStaging()
+        try? await LocalMediaLibrary.shared.reset()
         dependencies[singleton: .notificationsManager].clearAllNotifications()
         try? dependencies[singleton: .keychain].removeAll()
         UserDefaults.removeAll(using: dependencies)

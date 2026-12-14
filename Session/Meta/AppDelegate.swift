@@ -68,6 +68,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         MainThreadUITripwire.install()
 #endif
         
+        LocalMediaClip.clearStaging()
+
         /// These should be the first things we do (the startup process can fail without them)
         dependencies.set(
             singleton: .appContext,
