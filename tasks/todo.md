@@ -2,7 +2,7 @@
 
 Each line names its dependency and verification. Check only after observing the result. Record external blockers separately.
 
-- [ ] 1. From 2.15.8, isolate app and extension IDs, group and keychain. Inspect all three products and entitlements for collisions and build both targets.
+- [x] 1. From 2.15.8, isolate app and extension IDs, group and keychain. Inspect all three products and entitlements for collisions and build both targets.
 - [ ] 2. After 1, distinguish app and extension labels, links and background tasks. Verify the fork label, group fallback, URL schemes and startup alongside stock.
 - [ ] 3. After 2, save one validated WebP or PNG locally. Test invalid type, duplicates, protected persistence and restart with temporary storage.
 - [ ] 4. After 3, add Stickers beside GIFs and the two accessible local tabs. Use Files to import and reopen one sticker offline, check Giphy stays separate.
