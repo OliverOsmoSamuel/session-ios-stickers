@@ -25,6 +25,7 @@ class GifPickerViewController: OWSViewController, UISearchBarDelegate, UICollect
 
     var lastQuery: String = ""
 
+    private let kind: LocalMediaKind
     private let dependencies: Dependencies
     public weak var delegate: GifPickerViewControllerDelegate?
 
@@ -51,7 +52,8 @@ class GifPickerViewController: OWSViewController, UISearchBarDelegate, UICollect
         fatalError("init(coder:) has not been implemented")
     }
 
-    required init(using dependencies: Dependencies) {
+    init(kind: LocalMediaKind, using dependencies: Dependencies) {
+        self.kind = kind
         self.dependencies = dependencies
         self.searchBar = SearchBar()
         self.layout = GifPickerLayout()
@@ -100,7 +102,7 @@ class GifPickerViewController: OWSViewController, UISearchBarDelegate, UICollect
         // Loki: Customize title
         let titleLabel: UILabel = UILabel()
         titleLabel.font = .boldSystemFont(ofSize: Values.veryLargeFontSize)
-        titleLabel.text = Constants.gif
+        titleLabel.text = kind == .sticker ? "GIPHY Stickers" : "GIPHY GIFs"
         titleLabel.themeTextColor = .textPrimary
         navigationItem.titleView = titleLabel
 
@@ -468,7 +470,7 @@ class GifPickerViewController: OWSViewController, UISearchBarDelegate, UICollect
         let query: String = text.trimmingCharacters(in: .whitespacesAndNewlines)
 
         if (viewMode == .searching || viewMode == .results) && lastQuery == query {
-            Log.debug(.giphy, "ViewController ignoring duplicate search: \(query)")
+            Log.debug(.giphy, "ViewController ignoring duplicate search")
             return
         }
 
@@ -484,7 +486,7 @@ class GifPickerViewController: OWSViewController, UISearchBarDelegate, UICollect
         assert(progressiveSearchTimer == nil)
         assert(searchBar.text == nil || searchBar.text?.count == 0)
 
-        GiphyAPI.trending()
+        GiphyAPI.trending(kind: kind)
             .subscribe(on: DispatchQueue.global(qos: .userInitiated))
             .receive(on: DispatchQueue.main)
             .sink(
@@ -523,7 +525,7 @@ class GifPickerViewController: OWSViewController, UISearchBarDelegate, UICollect
     }
 
     private func search(query: String) {
-        Log.verbose(.giphy, "ViewController searching: \(query)")
+        Log.verbose(.giphy, "ViewController searching")
 
         progressiveSearchTimer?.invalidate()
         progressiveSearchTimer = nil
@@ -533,7 +535,7 @@ class GifPickerViewController: OWSViewController, UISearchBarDelegate, UICollect
         self.collectionView.contentOffset = CGPoint.zero
 
         GiphyAPI
-            .search(query: query)
+            .search(query: query, kind: kind)
             .subscribe(on: DispatchQueue.global(qos: .userInitiated))
             .receive(on: DispatchQueue.main)
             .sink(

@@ -15,6 +15,17 @@ class LocalMediaAttachmentSpec: AsyncSpec {
             try await testPicker()
         }
 
+        it("routes both Giphy operations by tab and encodes the query as one value") {
+            for (kind, catalog) in [(LocalMediaKind.gif, "gifs"), (.sticker, "stickers")] {
+                let term = "happy & sad + #1"
+                let search = GiphyAPI.endpoint(for: kind, query: term)
+                expect(search?.path).to(equal("/v1/" + catalog + "/search"))
+                let components = search.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false) }
+                expect(components?.queryItems?.first(where: { $0.name == "q" })?.value).to(equal(term))
+                expect(GiphyAPI.endpoint(for: kind, query: nil)?.path).to(equal("/v1/" + catalog + "/trending"))
+            }
+        }
+
         it("prepares independent repeat sends and round trips through Session attachment crypto") {
             let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
             defer { try? FileManager.default.removeItem(at: root) }
@@ -45,7 +56,10 @@ class LocalMediaAttachmentSpec: AsyncSpec {
     private static func testPicker() async throws {
         let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
         let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow()
-        let gallery = LocalMediaGallery { _ in fail("Review must not send a sticker") }
+        var searches: [LocalMediaKind] = []
+        let gallery = LocalMediaGallery(onSearch: { _, kind in searches.append(kind) }) { _ in
+            fail("Review must not send a sticker")
+        }
         let navigation = UINavigationController(rootViewController: gallery)
         window.rootViewController = navigation
         window.isHidden = false
@@ -65,9 +79,18 @@ class LocalMediaAttachmentSpec: AsyncSpec {
               let button = gallery.navigationItem.rightBarButtonItem,
               let selector = button.action else { return fail("Missing gallery controls") }
         expect(tabs.titleForSegment(at: 0)).to(equal("Stickers"))
-        expect(tabs.titleForSegment(at: 1)).to(equal("My GIFs"))
+        expect(tabs.titleForSegment(at: 1)).to(equal("GIFs"))
+        guard let search = gallery.view.subviews.compactMap({ $0 as? UIButton }).first(where: {
+            $0.accessibilityIdentifier == "searchGiphy"
+        }) else { return fail("Missing Giphy action") }
+        expect(searches).to(beEmpty())
+        search.sendActions(for: .touchUpInside)
+        expect(searches).to(equal([.sticker]))
         tabs.selectedSegmentIndex = 1
         tabs.sendActions(for: .valueChanged)
+        expect(searches).to(equal([.sticker]))
+        search.sendActions(for: .touchUpInside)
+        expect(searches).to(equal([.sticker, .gif]))
         expect(button.isEnabled).to(beTrue())
         guard UIApplication.shared.sendAction(selector, to: button.target, from: button, for: nil) else {
             return fail("Import action not delivered")

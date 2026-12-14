@@ -9,11 +9,13 @@ import SessionUIKit
 @MainActor
 final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
     UICollectionViewDelegateFlowLayout, UIDocumentPickerDelegate {
+    private let onSearch: (LocalMediaGallery, LocalMediaKind) -> Void
+    private let searchButton = UIButton(type: .system)
     private let onSelect: (LocalMediaItem) -> Void
     private var savedItems: [LocalMediaItem] = []
     private var isImporting: Bool = false
     private var intake: Task<Void, Never>?
-    private let tabs: UISegmentedControl = UISegmentedControl(items: ["Stickers", "My GIFs"])
+    private let tabs: UISegmentedControl = UISegmentedControl(items: ["Stickers", "GIFs"])
     private let emptyLabel: UILabel = UILabel()
     private let emptyImportButton: UIButton = UIButton(type: .system)
     private let statusLabel: UILabel = UILabel()
@@ -35,7 +37,9 @@ final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
     private var selectedKind: LocalMediaKind { tabs.selectedSegmentIndex == 0 ? .sticker : .gif }
     private var visibleItems: [LocalMediaItem] { savedItems.filter { $0.kind == selectedKind } }
 
-    init(onSelect: @escaping (LocalMediaItem) -> Void) {
+    init(onSearch: @escaping (LocalMediaGallery, LocalMediaKind) -> Void,
+         onSelect: @escaping (LocalMediaItem) -> Void) {
+        self.onSearch = onSearch
         self.onSelect = onSelect
         super.init(nibName: nil, bundle: nil)
     }
@@ -44,7 +48,7 @@ final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Local media"
+        title = "Stickers and GIFs"
         view.themeBackgroundColor = .backgroundPrimary
         navigationItem.leftBarButtonItem = UIBarButtonItem(
             barButtonSystemItem: .close, target: self, action: #selector(close)
@@ -56,6 +60,13 @@ final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
         tabs.selectedSegmentIndex = 0
         tabs.accessibilityIdentifier = "localMediaTabs"
         tabs.addTarget(self, action: #selector(tabChanged), for: .valueChanged)
+        var search = UIButton.Configuration.tinted()
+        search.cornerStyle = .capsule
+        search.image = UIImage(systemName: "magnifyingglass")
+        search.imagePadding = 8
+        searchButton.configuration = search
+        searchButton.accessibilityIdentifier = "searchGiphy"
+        searchButton.addTarget(self, action: #selector(openSearch), for: .touchUpInside)
         emptyLabel.font = .preferredFont(forTextStyle: .body)
         emptyLabel.adjustsFontForContentSizeCategory = true
         emptyLabel.textAlignment = .center
@@ -76,7 +87,7 @@ final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
         let emptyStack: UIStackView = UIStackView(arrangedSubviews: [emptyLabel, emptyImportButton])
         emptyStack.axis = .vertical
         emptyStack.spacing = 12
-        [tabs, grid, emptyStack, statusLabel, spinner].forEach {
+        [tabs, searchButton, grid, emptyStack, statusLabel, spinner].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview($0)
         }
@@ -85,7 +96,11 @@ final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
             tabs.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 16),
             tabs.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
             tabs.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
-            grid.topAnchor.constraint(equalTo: tabs.bottomAnchor, constant: 8),
+            searchButton.topAnchor.constraint(equalTo: tabs.bottomAnchor, constant: 12),
+            searchButton.leadingAnchor.constraint(equalTo: tabs.leadingAnchor),
+            searchButton.trailingAnchor.constraint(equalTo: tabs.trailingAnchor),
+            searchButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+            grid.topAnchor.constraint(equalTo: searchButton.bottomAnchor, constant: 8),
             grid.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
             grid.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             grid.bottomAnchor.constraint(equalTo: statusLabel.topAnchor, constant: -12),
@@ -99,6 +114,7 @@ final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
             spinner.centerXAnchor.constraint(equalTo: grid.centerXAnchor),
             spinner.centerYAnchor.constraint(equalTo: grid.centerYAnchor)
         ])
+        refresh()
         reloadItems()
     }
 
@@ -116,6 +132,11 @@ final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
         super.viewDidDisappear(animated)
         if navigationController?.isBeingDismissed == true { intake?.cancel() }
     }
+    @objc private func openSearch() {
+        guard !isImporting, presentedViewController == nil else { return }
+        onSearch(self, selectedKind)
+    }
+
     @objc private func tabChanged() { refresh() }
 
     private func reloadItems() {
@@ -129,6 +150,8 @@ final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
     }
 
     private func refresh() {
+        searchButton.configuration?.title = selectedKind == .sticker ? "Search stickers on GIPHY" : "Search GIFs on GIPHY"
+        searchButton.isEnabled = !isImporting
         grid.reloadData()
         let empty: Bool = visibleItems.isEmpty && !isImporting
         emptyLabel.isHidden = !empty

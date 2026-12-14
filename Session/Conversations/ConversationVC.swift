@@ -374,7 +374,6 @@ final class ConversationVC: BaseVC, LibSessionRespondingViewController, UISearch
     lazy var attachmentButtonStackView: UIStackView = {
         let result: UIStackView = UIStackView(arrangedSubviews: [
             stickerButton,
-            gifButton,
             documentButton,
             libraryButton,
             cameraButton
@@ -396,26 +395,13 @@ final class ConversationVC: BaseVC, LibSessionRespondingViewController, UISearch
             self?.showLocalMedia()
         }
         button.accessibilityIdentifier = "Stickers button"
-        button.accessibilityLabel = "Stickers"
+        button.accessibilityLabel = "Stickers and GIFs"
         button.accessibilityTraits = .button
         let container: UIView = InputViewButton.container(for: button)
         container.isHidden = true
         return container
     }()
 
-    lazy var gifButton: UIView = {
-        let button: InputViewButton = InputViewButton(icon: #imageLiteral(resourceName: "actionsheet_gif_black"), hasOpaqueBackground: true) { [weak self] in
-            self?.handleGIFButtonTapped()
-            self?.collapseAttachmentButtons()
-        }
-        button.accessibilityIdentifier = "GIF button"
-        button.isAccessibilityElement = true
-        
-        let result: UIView = InputViewButton.container(for: button)
-        result.isHidden = true
-        
-        return result
-    }()
     lazy var documentButton: UIView = {
         let button: InputViewButton = InputViewButton(icon: #imageLiteral(resourceName: "actionsheet_document_black"), hasOpaqueBackground: true) { [weak self] in
             self?.handleDocumentButtonTapped()
