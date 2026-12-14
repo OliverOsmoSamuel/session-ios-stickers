@@ -21,7 +21,7 @@ private extension Log.Category {
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
-    private static let backgroundFetchId: String = "com.loki-project.loki-messenger.background-fetch" // stringlint:ignore
+    private static let backgroundFetchId: String = "io.github.oliverosmosamuel.sessionstickers.background-fetch" // stringlint:ignore
     fileprivate static let maxRootViewControllerInitialQueryDuration: Int = 10
 
     /// Kept well inside the time the OS allows a `BGAppRefreshTask`, so a fetch which can't get started still leaves enough of its
@@ -184,7 +184,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
     // MARK: - Background Fetching
     
     /// To simulate a background refresh during development, pause the app in the debugger and run:
-    /// `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.loki-project.loki-messenger.background-fetch"]`
+    /// `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"io.github.oliverosmosamuel.sessionstickers.background-fetch"]`
     ///
     /// **Note:** The new `BGAppRefreshTask` API doesn't work on the simulator so can only be tested on a real device
     private func scheduleBackgroundRefresh() {
