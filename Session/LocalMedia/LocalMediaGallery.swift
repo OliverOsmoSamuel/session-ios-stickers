@@ -1,0 +1,381 @@
+// Copyright © 2026 Session Stickers contributors. All rights reserved.
+
+import UIKit
+import UniformTypeIdentifiers
+import SDWebImage
+import SessionUIKit
+
+/// The local picker only returns a saved item. Session's existing attachment approval owns sending.
+@MainActor
+final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
+    UICollectionViewDelegateFlowLayout, UIDocumentPickerDelegate {
+    private let onSelect: (LocalMediaItem) -> Void
+    private var savedItems: [LocalMediaItem] = []
+    private var isImporting: Bool = false
+    private var intake: Task<Void, Never>?
+    private let tabs: UISegmentedControl = UISegmentedControl(items: ["Stickers", "My GIFs"])
+    private let emptyLabel: UILabel = UILabel()
+    private let emptyImportButton: UIButton = UIButton(type: .system)
+    private let statusLabel: UILabel = UILabel()
+    private let spinner: UIActivityIndicatorView = UIActivityIndicatorView(style: .medium)
+    private lazy var grid: UICollectionView = {
+        let layout: UICollectionViewFlowLayout = UICollectionViewFlowLayout()
+        layout.minimumLineSpacing = 12
+        layout.minimumInteritemSpacing = 12
+        layout.sectionInset = UIEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
+        let result: UICollectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        result.backgroundColor = .clear
+        result.dataSource = self
+        result.delegate = self
+        result.register(LocalMediaCell.self, forCellWithReuseIdentifier: "LocalMediaCell")
+        result.accessibilityIdentifier = "localMediaGrid"
+        return result
+    }()
+
+    private var selectedKind: LocalMediaKind { tabs.selectedSegmentIndex == 0 ? .sticker : .gif }
+    private var visibleItems: [LocalMediaItem] { savedItems.filter { $0.kind == selectedKind } }
+
+    init(onSelect: @escaping (LocalMediaItem) -> Void) {
+        self.onSelect = onSelect
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = "Local media"
+        view.themeBackgroundColor = .backgroundPrimary
+        navigationItem.leftBarButtonItem = UIBarButtonItem(
+            barButtonSystemItem: .close, target: self, action: #selector(close)
+        )
+        navigationItem.rightBarButtonItem = UIBarButtonItem(
+            title: "Import", style: .plain, target: self, action: #selector(importFiles)
+        )
+        navigationItem.rightBarButtonItem?.accessibilityIdentifier = "importLocalMedia"
+        tabs.selectedSegmentIndex = 0
+        tabs.accessibilityIdentifier = "localMediaTabs"
+        tabs.addTarget(self, action: #selector(tabChanged), for: .valueChanged)
+        emptyLabel.font = .preferredFont(forTextStyle: .body)
+        emptyLabel.adjustsFontForContentSizeCategory = true
+        emptyLabel.textAlignment = .center
+        emptyLabel.numberOfLines = 0
+        emptyLabel.themeTextColor = .textSecondary
+        emptyImportButton.setTitle("Import from Files", for: .normal)
+        emptyImportButton.titleLabel?.font = .preferredFont(forTextStyle: .headline)
+        emptyImportButton.titleLabel?.adjustsFontForContentSizeCategory = true
+        emptyImportButton.addTarget(self, action: #selector(importFiles), for: .touchUpInside)
+        emptyImportButton.accessibilityIdentifier = "emptyImportLocalMedia"
+        statusLabel.font = .preferredFont(forTextStyle: .footnote)
+        statusLabel.adjustsFontForContentSizeCategory = true
+        statusLabel.numberOfLines = 0
+        statusLabel.textAlignment = .center
+        statusLabel.themeTextColor = .textSecondary
+        statusLabel.text = "Saved on this device. Tap an item to review before sending. Touch and hold to remove."
+
+        let emptyStack: UIStackView = UIStackView(arrangedSubviews: [emptyLabel, emptyImportButton])
+        emptyStack.axis = .vertical
+        emptyStack.spacing = 12
+        [tabs, grid, emptyStack, statusLabel, spinner].forEach {
+            $0.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview($0)
+        }
+        NSLayoutConstraint.activate([
+            tabs.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
+            tabs.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 16),
+            tabs.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
+            tabs.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+            grid.topAnchor.constraint(equalTo: tabs.bottomAnchor, constant: 8),
+            grid.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            grid.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+            grid.bottomAnchor.constraint(equalTo: statusLabel.topAnchor, constant: -12),
+            emptyStack.centerYAnchor.constraint(equalTo: grid.centerYAnchor),
+            emptyStack.leadingAnchor.constraint(equalTo: tabs.leadingAnchor),
+            emptyStack.trailingAnchor.constraint(equalTo: tabs.trailingAnchor),
+            emptyImportButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+            statusLabel.leadingAnchor.constraint(equalTo: tabs.leadingAnchor),
+            statusLabel.trailingAnchor.constraint(equalTo: tabs.trailingAnchor),
+            statusLabel.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -12),
+            spinner.centerXAnchor.constraint(equalTo: grid.centerXAnchor),
+            spinner.centerYAnchor.constraint(equalTo: grid.centerYAnchor)
+        ])
+        reloadItems()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        grid.collectionViewLayout.invalidateLayout()
+    }
+
+    @objc private func close() {
+        intake?.cancel()
+        dismiss(animated: true)
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        if navigationController?.isBeingDismissed == true { intake?.cancel() }
+    }
+    @objc private func tabChanged() { refresh() }
+
+    private func reloadItems() {
+        Task { [weak self] in
+            do {
+                let items: [LocalMediaItem] = try await LocalMediaLibrary.shared.items()
+                self?.savedItems = items
+                self?.refresh()
+            } catch { self?.showError("Your saved media could not be loaded.") }
+        }
+    }
+
+    private func refresh() {
+        grid.reloadData()
+        let empty: Bool = visibleItems.isEmpty && !isImporting
+        emptyLabel.isHidden = !empty
+        emptyImportButton.isHidden = !empty
+        emptyLabel.text = selectedKind == .sticker
+            ? "Import a WebP, PNG or WhatsApp chat ZIP from Files."
+            : "Import a GIF, short silent MP4 or WhatsApp chat ZIP from Files."
+        navigationItem.rightBarButtonItem?.isEnabled = !isImporting
+        emptyImportButton.isEnabled = !isImporting
+        if isImporting { spinner.startAnimating() } else { spinner.stopAnimating() }
+    }
+
+    @objc private func importFiles() {
+        let picker: UIDocumentPickerViewController = UIDocumentPickerViewController(
+            forOpeningContentTypes: [.webP, .png, .gif, .mpeg4Movie, .zip], asCopy: false
+        )
+        picker.delegate = self
+        picker.allowsMultipleSelection = true
+        present(picker, animated: true)
+    }
+
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        guard !urls.isEmpty, !isImporting else { return }
+        isImporting = true
+        refresh()
+        intake = Task { [weak self] in
+            do {
+                let batch = try await LocalMediaImporter.load(urls)
+                guard let self, !Task.isCancelled, self.viewIfLoaded?.window != nil else { return }
+                self.isImporting = false
+                self.refresh()
+                if batch.candidates.count == 1, let item = batch.candidates.first, !item.isClip,
+                   batch.skipped.isEmpty, urls.count == 1, urls[0].pathExtension.lowercased() != "zip" {
+                    let preview = LocalMediaImportPreview(data: item.data, kind: item.kind) { [weak self] in
+                        self?.saveConfirmedMedia(item.data, kind: item.kind)
+                    }
+                    self.present(UINavigationController(rootViewController: preview), animated: true)
+                } else {
+                    let review = LocalMediaBatchReview(batch: batch) { [weak self] kind, summary in
+                        guard let self else { return }
+                        if let kind { self.tabs.selectedSegmentIndex = kind == .gif ? 1 : 0 }
+                        self.reloadItems()
+                        self.showError(summary, title: "Import summary")
+                    }
+                    let nav = UINavigationController(rootViewController: review)
+                    nav.isModalInPresentation = true
+                    self.present(nav, animated: true)
+                }
+            } catch {
+                guard !Task.isCancelled else { return }
+                self?.isImporting = false
+                self?.refresh()
+                self?.showError((error as? LocalMediaImporter.ImportError)?.errorDescription ?? "The selected media could not be opened.")
+            }
+        }
+    }
+
+    private func saveConfirmedMedia(_ data: Data, kind: LocalMediaKind) {
+        isImporting = true
+        refresh()
+        Task { [weak self] in
+            do {
+                let added: LocalMediaItem? = try await LocalMediaLibrary.shared.save(data)
+                guard let self: LocalMediaGallery = self else { return }
+                self.isImporting = false
+                self.tabs.selectedSegmentIndex = kind == .sticker ? 0 : 1
+                self.reloadItems()
+                if added == nil { self.showError("This item is already in your local library.", title: "Already imported") }
+            } catch {
+                self?.isImporting = false
+                self?.refresh()
+                self?.showError("The media could not be saved. Your existing items have been kept.")
+            }
+        }
+    }
+
+    private func showError(_ message: String, title: String = "Import unavailable") {
+        let alert: UIAlertController = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
+    }
+
+    private func remove(_ item: LocalMediaItem) {
+        let alert: UIAlertController = UIAlertController(
+            title: "Remove saved media?",
+            message: "This removes the local copy. Sent messages and your original file are kept.",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Remove", style: .destructive) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                do {
+                    try await LocalMediaLibrary.shared.remove(item)
+                    self?.reloadItems()
+                } catch { self?.showError("The saved item could not be removed.", title: "Remove unavailable") }
+            }
+        })
+        present(alert, animated: true)
+    }
+
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { visibleItems.count }
+
+    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        let cell: LocalMediaCell = collectionView.dequeueReusableCell(withReuseIdentifier: "LocalMediaCell", for: indexPath) as! LocalMediaCell
+        let item: LocalMediaItem = visibleItems[indexPath.item]
+        cell.configure(item, index: indexPath.item + 1, remove: { [weak self] in self?.remove(item) })
+        return cell
+    }
+
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        let item: LocalMediaItem = visibleItems[indexPath.item]
+        let callback: (LocalMediaItem) -> Void = onSelect
+        dismiss(animated: true) { callback(item) }
+    }
+
+    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout,
+                        sizeForItemAt indexPath: IndexPath) -> CGSize {
+        let columns: CGFloat = collectionView.bounds.width >= 600 ? 5 : 3
+        let side: CGFloat = floor((collectionView.bounds.width - 32 - (columns - 1) * 12) / columns)
+        return CGSize(width: max(44, side), height: max(44, side))
+    }
+
+    func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemAt indexPath: IndexPath,
+                        point: CGPoint) -> UIContextMenuConfiguration? {
+        let item: LocalMediaItem = visibleItems[indexPath.item]
+        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
+            UIMenu(children: [UIAction(title: "Remove", image: UIImage(systemName: "trash"), attributes: .destructive) { _ in
+                self?.remove(item)
+            }])
+        }
+    }
+}
+
+@MainActor
+private final class LocalMediaCell: UICollectionViewCell {
+    private let imageView: SDAnimatedImageView = SDAnimatedImageView()
+    private var removeItem: (() -> Void)?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        contentView.backgroundColor = .secondarySystemBackground
+        contentView.layer.cornerRadius = 12
+        contentView.clipsToBounds = true
+        imageView.contentMode = .scaleAspectFit
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(imageView)
+        NSLayoutConstraint.activate([
+            imageView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 8),
+            imageView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -8),
+            imageView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 8),
+            imageView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -8)
+        ])
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    func configure(_ item: LocalMediaItem, index: Int, remove: @escaping () -> Void) {
+        // The protected library owns retention. Do not create additional SDWebImage cache copies.
+        imageView.maxBufferSize = 2 * 1_024 * 1_024
+        imageView.sd_setImage(
+            with: item.url,
+            placeholderImage: nil,
+            options: [],
+            context: [.imageThumbnailPixelSize: NSValue(cgSize: CGSize(width: 320, height: 320)), .queryCacheType: SDImageCacheType.none.rawValue, .storeCacheType: SDImageCacheType.none.rawValue]
+        )
+        accessibilityLabel = "\(item.kind == .sticker ? "Sticker" : "GIF") \(index)"
+        accessibilityHint = "Review before sending."
+        accessibilityIdentifier = "localMediaItem\(index)"
+        removeItem = remove
+        accessibilityCustomActions = [UIAccessibilityCustomAction(name: "Remove", target: self, selector: #selector(removeSavedItem))]
+    }
+
+    @objc private func removeSavedItem() -> Bool { removeItem?(); return true }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        imageView.sd_cancelCurrentImageLoad()
+        imageView.image = nil
+        removeItem = nil
+    }
+}
+
+@MainActor
+private final class LocalMediaImportPreview: UIViewController {
+    private let data: Data
+    private let kind: LocalMediaKind
+    private let onConfirm: () -> Void
+    private let imageView: SDAnimatedImageView = SDAnimatedImageView()
+    private var usesDarkPreview: Bool = false
+
+    init(data: Data, kind: LocalMediaKind, onConfirm: @escaping () -> Void) {
+        self.data = data
+        self.kind = kind
+        self.onConfirm = onConfirm
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = kind == .sticker ? "Import sticker?" : "Import GIF?"
+        view.themeBackgroundColor = .backgroundPrimary
+        navigationItem.leftBarButtonItem = UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(cancel))
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Import", style: .done, target: self, action: #selector(confirm))
+        navigationItem.rightBarButtonItem?.accessibilityIdentifier = "confirmLocalMediaImport"
+        imageView.image = SDAnimatedImage(data: data)
+        imageView.contentMode = .scaleAspectFit
+        imageView.backgroundColor = .white
+        imageView.layer.cornerRadius = 12
+        imageView.clipsToBounds = true
+        imageView.isAccessibilityElement = true
+        imageView.accessibilityLabel = "Selected \(kind == .sticker ? "sticker" : "GIF") preview"
+        let toggle: UIButton = UIButton(type: .system)
+        toggle.setTitle("Switch preview background", for: .normal)
+        toggle.addTarget(self, action: #selector(toggleBackground), for: .touchUpInside)
+        let label: UILabel = UILabel()
+        label.text = "Only this media is saved on this device. Importing does not send a message."
+        label.font = .preferredFont(forTextStyle: .body)
+        label.adjustsFontForContentSizeCategory = true
+        label.numberOfLines = 0
+        label.textAlignment = .center
+        label.themeTextColor = .textSecondary
+        let stack: UIStackView = UIStackView(arrangedSubviews: [imageView, toggle, label])
+        stack.axis = .vertical
+        stack.spacing = 16
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 20),
+            stack.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 20),
+            stack.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -20),
+            stack.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20),
+            imageView.heightAnchor.constraint(equalTo: view.heightAnchor, multiplier: 0.45),
+            toggle.heightAnchor.constraint(greaterThanOrEqualToConstant: 44)
+        ])
+    }
+
+    @objc private func cancel() { dismiss(animated: true) }
+    @objc private func confirm() {
+        let callback: () -> Void = onConfirm
+        dismiss(animated: true, completion: callback)
+    }
+    @objc private func toggleBackground() {
+        usesDarkPreview.toggle()
+        imageView.backgroundColor = usesDarkPreview ? .black : .white
+    }
+}

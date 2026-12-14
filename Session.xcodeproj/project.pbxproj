@@ -20,9 +20,11 @@
 		34A8B3512190A40E00218A25 /* MediaAlbumView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34A8B3502190A40E00218A25 /* MediaAlbumView.swift */; };
 		34B6A903218B3F63007C4606 /* TypingIndicatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34B6A902218B3F62007C4606 /* TypingIndicatorView.swift */; };
 		2305BA2E0AD0CE52BC262376 /* LocalMediaLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60319F89167169C85D7F353B /* LocalMediaLibrary.swift */; };
+		BA3BD725599265BAA07411DC /* LocalMediaGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD7564D210A1F4716674CD11 /* LocalMediaGallery.swift */; };
 		1C57C4DB78D1B1C393F553E3 /* LocalMediaAttachment.swift in Sources */ = {isa = PBXBuildFile; fileRef = A762D2DCA98A427A158FD581 /* LocalMediaAttachment.swift */; };
-		B95D21EAB35D714009DD02FB /* LocalMediaImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D3013D41A5DB8FB94058461 /* LocalMediaImporter.swift */; };
+		F30481EC4F1ED68B91593180 /* LocalMediaBatchReview.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCC92331339ECA47674AE6CD /* LocalMediaBatchReview.swift */; };
 		93FC6BD669D86CF98496D6A1 /* LocalGIFConverter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 925A3CC201902D6EC56DA20A /* LocalGIFConverter.swift */; };
+		B95D21EAB35D714009DD02FB /* LocalMediaImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D3013D41A5DB8FB94058461 /* LocalMediaImporter.swift */; };
 		34BECE2E1F7ABCE000D7438D /* GifPickerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34BECE2D1F7ABCE000D7438D /* GifPickerViewController.swift */; };
 		34BECE301F7ABCF800D7438D /* GifPickerLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34BECE2F1F7ABCF800D7438D /* GifPickerLayout.swift */; };
 		34C3C78D20409F320000134C /* Opening.m4r in Resources */ = {isa = PBXBuildFile; fileRef = 34C3C78C20409F320000134C /* Opening.m4r */; };
@@ -1035,8 +1037,8 @@
 		FDA1B3012F0000010000AAAA /* MediaGalleryViewModelSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDA1B3022F0000020000AAAA /* MediaGalleryViewModelSpec.swift */; };
 		A18FD246F3ABBC8F5A5FE8AD /* LocalMediaLibrarySpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 919A372D24E66DA80C5BEC75 /* LocalMediaLibrarySpec.swift */; };
 		00B617F4B7AD1869FA2D83A7 /* LocalMediaAttachmentSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AED8200001F8AA8F0C2DD79A /* LocalMediaAttachmentSpec.swift */; };
-		E53F3309DF433723F6AB737C /* LocalMediaImporterSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = F520D3A179CBFB0ED4A598EF /* LocalMediaImporterSpec.swift */; };
 		EA14F3859E099BD89EC31772 /* LocalGIFConverterSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49B801C0B9646640CE19737B /* LocalGIFConverterSpec.swift */; };
+		E53F3309DF433723F6AB737C /* LocalMediaImporterSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = F520D3A179CBFB0ED4A598EF /* LocalMediaImporterSpec.swift */; };
 		A7C3E1F02B9D4C6E8F1A2B30 /* PhotoCaptureOutputSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C3E1F02B9D4C6E8F1A2B31 /* PhotoCaptureOutputSpec.swift */; };
 		E196D098452F6B9DDAD61C54 /* PhotoCollectionPickerViewModelSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ABECB6C16AF21D15BF53D28 /* PhotoCollectionPickerViewModelSpec.swift */; };
 		FDA1E0022F0A11B000A11B02 /* FileServerParsedDownloadUrlSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDA1E0012F0A11B000A11B01 /* FileServerParsedDownloadUrlSpec.swift */; };
@@ -1838,9 +1840,11 @@
 		34B0796E1FD07B1E00E248C2 /* SignalShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SignalShareExtension.entitlements; sourceTree = "<group>"; };
 		34B6A902218B3F62007C4606 /* TypingIndicatorView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TypingIndicatorView.swift; sourceTree = "<group>"; };
 		60319F89167169C85D7F353B /* LocalMediaLibrary.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Session/LocalMedia/LocalMediaLibrary.swift; sourceTree = SOURCE_ROOT; };
+		FD7564D210A1F4716674CD11 /* LocalMediaGallery.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Session/LocalMedia/LocalMediaGallery.swift; sourceTree = SOURCE_ROOT; };
 		A762D2DCA98A427A158FD581 /* LocalMediaAttachment.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Session/LocalMedia/LocalMediaAttachment.swift; sourceTree = SOURCE_ROOT; };
-		3D3013D41A5DB8FB94058461 /* LocalMediaImporter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Session/LocalMedia/LocalMediaImporter.swift; sourceTree = SOURCE_ROOT; };
+		DCC92331339ECA47674AE6CD /* LocalMediaBatchReview.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Session/LocalMedia/LocalMediaBatchReview.swift; sourceTree = SOURCE_ROOT; };
 		925A3CC201902D6EC56DA20A /* LocalGIFConverter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Session/LocalMedia/LocalGIFConverter.swift; sourceTree = SOURCE_ROOT; };
+		3D3013D41A5DB8FB94058461 /* LocalMediaImporter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Session/LocalMedia/LocalMediaImporter.swift; sourceTree = SOURCE_ROOT; };
 		34BECE2D1F7ABCE000D7438D /* GifPickerViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GifPickerViewController.swift; sourceTree = "<group>"; };
 		34BECE2F1F7ABCF800D7438D /* GifPickerLayout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GifPickerLayout.swift; sourceTree = "<group>"; };
 		34C3C78C20409F320000134C /* Opening.m4r */ = {isa = PBXFileReference; lastKnownFileType = file; path = Opening.m4r; sourceTree = "<group>"; };
@@ -2753,8 +2757,8 @@
 		8E687678AB6CFE9CD65B4B3C /* MainAppContextSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainAppContextSpec.swift; sourceTree = "<group>"; };
 		919A372D24E66DA80C5BEC75 /* LocalMediaLibrarySpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalMediaLibrarySpec.swift; sourceTree = "<group>"; };
 		AED8200001F8AA8F0C2DD79A /* LocalMediaAttachmentSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalMediaAttachmentSpec.swift; sourceTree = "<group>"; };
-		F520D3A179CBFB0ED4A598EF /* LocalMediaImporterSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalMediaImporterSpec.swift; sourceTree = "<group>"; };
 		49B801C0B9646640CE19737B /* LocalGIFConverterSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalGIFConverterSpec.swift; sourceTree = "<group>"; };
+		F520D3A179CBFB0ED4A598EF /* LocalMediaImporterSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalMediaImporterSpec.swift; sourceTree = "<group>"; };
 		A7C3E1F02B9D4C6E8F1A2B31 /* PhotoCaptureOutputSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCaptureOutputSpec.swift; sourceTree = "<group>"; };
 		6ABECB6C16AF21D15BF53D28 /* PhotoCollectionPickerViewModelSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCollectionPickerViewModelSpec.swift; sourceTree = "<group>"; };
 		FDA1B3022F0000020000AAAA /* MediaGalleryViewModelSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaGalleryViewModelSpec.swift; sourceTree = "<group>"; };
@@ -4305,9 +4309,11 @@
 				34D1F04F1F7D45A60066283D /* GifPickerCell.swift */,
 				34BECE2F1F7ABCF800D7438D /* GifPickerLayout.swift */,
 				60319F89167169C85D7F353B /* LocalMediaLibrary.swift */,
+				FD7564D210A1F4716674CD11 /* LocalMediaGallery.swift */,
 				A762D2DCA98A427A158FD581 /* LocalMediaAttachment.swift */,
-				3D3013D41A5DB8FB94058461 /* LocalMediaImporter.swift */,
+				DCC92331339ECA47674AE6CD /* LocalMediaBatchReview.swift */,
 				925A3CC201902D6EC56DA20A /* LocalGIFConverter.swift */,
+				3D3013D41A5DB8FB94058461 /* LocalMediaImporter.swift */,
 				34BECE2D1F7ABCE000D7438D /* GifPickerViewController.swift */,
 			);
 			path = GIFs;
@@ -5841,8 +5847,8 @@
 				6ABECB6C16AF21D15BF53D28 /* PhotoCollectionPickerViewModelSpec.swift */,
 				919A372D24E66DA80C5BEC75 /* LocalMediaLibrarySpec.swift */,
 				AED8200001F8AA8F0C2DD79A /* LocalMediaAttachmentSpec.swift */,
-				F520D3A179CBFB0ED4A598EF /* LocalMediaImporterSpec.swift */,
 				49B801C0B9646640CE19737B /* LocalGIFConverterSpec.swift */,
+				F520D3A179CBFB0ED4A598EF /* LocalMediaImporterSpec.swift */,
 				A7C3E1F02B9D4C6E8F1A2B31 /* PhotoCaptureOutputSpec.swift */,
 			);
 			path = Media;
@@ -8400,9 +8406,11 @@
 				C328253025CA55370062D0A7 /* ContextMenuWindow.swift in Sources */,
 				9479981C2DD44ADC008F5CD5 /* ThreadNotificationSettingsViewModel.swift in Sources */,
 				2305BA2E0AD0CE52BC262376 /* LocalMediaLibrary.swift in Sources */,
+				BA3BD725599265BAA07411DC /* LocalMediaGallery.swift in Sources */,
 				1C57C4DB78D1B1C393F553E3 /* LocalMediaAttachment.swift in Sources */,
-				B95D21EAB35D714009DD02FB /* LocalMediaImporter.swift in Sources */,
+				F30481EC4F1ED68B91593180 /* LocalMediaBatchReview.swift in Sources */,
 				93FC6BD669D86CF98496D6A1 /* LocalGIFConverter.swift in Sources */,
+				B95D21EAB35D714009DD02FB /* LocalMediaImporter.swift in Sources */,
 				34BECE2E1F7ABCE000D7438D /* GifPickerViewController.swift in Sources */,
 				FD5972F12F74E0F200DB345A /* SessionNetworkPageManager.swift in Sources */,
 				9422568C2C23F8C800C0FDBF /* DisplayNameScreen.swift in Sources */,
@@ -8478,8 +8486,8 @@
 				E196D098452F6B9DDAD61C54 /* PhotoCollectionPickerViewModelSpec.swift in Sources */,
 				A18FD246F3ABBC8F5A5FE8AD /* LocalMediaLibrarySpec.swift in Sources */,
 				00B617F4B7AD1869FA2D83A7 /* LocalMediaAttachmentSpec.swift in Sources */,
-				E53F3309DF433723F6AB737C /* LocalMediaImporterSpec.swift in Sources */,
 				EA14F3859E099BD89EC31772 /* LocalGIFConverterSpec.swift in Sources */,
+				E53F3309DF433723F6AB737C /* LocalMediaImporterSpec.swift in Sources */,
 				A7C3E1F02B9D4C6E8F1A2B30 /* PhotoCaptureOutputSpec.swift in Sources */,
 				FD71161728D00DA400B47552 /* ThreadSettingsViewModelSpec.swift in Sources */,
 				A1B2C3D40002E5F600A00002 /* VisibleMessageCellSpec.swift in Sources */,

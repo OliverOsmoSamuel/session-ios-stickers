@@ -331,6 +331,25 @@ extension ConversationVC:
 
     // MARK: - Attachment Buttons
 
+    func showLocalMedia() {
+        guard viewModel.state.threadInfo.canUpload, !showBlockedModalIfNeeded() else { return }
+        let picker = LocalMediaGallery { [weak self] item in
+            guard let self, self.viewModel.state.threadInfo.canUpload else { return }
+            let dependencies = self.viewModel.dependencies
+            Task { [weak self] in
+                do {
+                    let pending = try await item.pendingAttachment(using: dependencies)
+                    guard let self, self.viewModel.state.threadInfo.canUpload,
+                          self.viewIfLoaded?.window != nil, self.presentedViewController == nil else { return }
+                    self.showAttachmentApprovalDialog(for: [pending])
+                } catch {
+                    self?.viewModel.showToast(text: "attachmentsErrorLoad".localized())
+                }
+            }
+        }
+        present(UINavigationController(rootViewController: picker), animated: true)
+    }
+
     func handleGIFButtonTapped() {
         guard viewModel.dependencies.mutate(cache: .libSession, { $0.get(.isGiphyEnabled) }) else {
             let modal: ConfirmationModal = ConfirmationModal(
