@@ -69,6 +69,35 @@ class LocalMediaLibrarySpec: AsyncSpec {
                 expect { try LocalMediaLibrary.validate(bytes as Data) }.to(throwError())
             }
 
+            it("preserves motion and transparent pixels through normal Session upload preparation") {
+                let root = temporaryRoot()
+                defer { try? FileManager.default.removeItem(at: root) }
+                let library = LocalMediaLibrary(root: root)
+                let dependencies = Dependencies.createEmpty()
+                let previousConfig = SNUIKit.config
+                defer { SNUIKit.config = previousConfig }
+                await MainActor.run { SNUIKit.config = SessionSNUIKitConfig(using: dependencies) }
+                for bytes in [png(), gif(frameCount: 2)] + webPFixtures.compactMap({ Data(base64Encoded: $0) }) {
+                    let saved = try await library.save(bytes).unwrap()
+                    let pending = try await saved.pendingAttachment(using: dependencies)
+                    let prepared = try await pending.prepare(.media, operations: [.stripImageMetadata], using: dependencies)
+                    defer { try? FileManager.default.removeItem(atPath: prepared.filePath) }
+                    let loaded = try Data(contentsOf: URL(fileURLWithPath: prepared.filePath))
+                    let original = try CGImageSourceCreateWithData(bytes as CFData, nil).unwrap()
+                    let output = try CGImageSourceCreateWithData(loaded as CFData, nil).unwrap()
+                    expect(CGImageSourceGetCount(output)).to(equal(CGImageSourceGetCount(original)))
+                    if saved.kind == .sticker {
+                        let frame = try CGImageSourceCreateImageAtIndex(output, 0, nil).unwrap()
+                        let context = try CGContext(data: nil, width: 2, height: 2, bitsPerComponent: 8, bytesPerRow: 8,
+                            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue).unwrap()
+                        context.draw(frame, in: CGRect(x: 0, y: 0, width: 2, height: 2))
+                        let pixels = try context.data.unwrap().assumingMemoryBound(to: UInt8.self)
+                        expect([3, 7, 11, 15].map { pixels[$0] }.min() ?? 255).to(beLessThan(255))
+                    }
+                    if pending.utType != .png { expect(loaded).to(equal(bytes)) }
+                }
+            }
+
             it("rejects non-image, truncated, oversized and excessive-dimension input") {
                 expect { try LocalMediaLibrary.validate(Data("not an image".utf8)) }.to(throwError())
                 expect { try LocalMediaLibrary.validate(png().prefix(24)) }.to(throwError())
