@@ -14,7 +14,7 @@ jobs:
   codeql:
     name: Swift CodeQL
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 105
     permissions:
       contents: read
       security-events: write
@@ -33,7 +33,7 @@ jobs:
           build-mode: manual
           dependency-caching: false
       - run: |
-          xcodebuild build -quiet -project Session.xcodeproj -scheme Session -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/DerivedData" -disableAutomaticPackageResolution ARCHS=arm64 CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
+          xcodebuild build -jobs 2 -project Session.xcodeproj -scheme Session -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/DerivedData" -disableAutomaticPackageResolution ARCHS=arm64 CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
       - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3
         with:
           category: /language:swift
@@ -57,7 +57,7 @@ jobs:
           runtime=$(xcrun simctl list runtimes --json | python3 -c 'import sys,json; print(max((r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and r["name"].startswith("iOS ") and r["version"].startswith("26.")), key=lambda r: list(map(int,r["version"].split("."))))["identifier"])')
           device=$(xcrun simctl create 'Local media test' 'com.apple.CoreSimulator.SimDeviceType.iPhone-${{ matrix.model }}' "$runtime")
           args=(-project Session.xcodeproj -scheme Session -configuration Debug -destination "platform=iOS Simulator,id=$device" -derivedDataPath "$RUNNER_TEMP/DerivedData" -onlyUsePackageVersionsFromResolvedFile -parallel-testing-enabled NO COMPILER_INDEX_STORE_ENABLE=NO)
-          xcodebuild test "${args[@]}" -only-testing:SessionTests/LocalMediaLibrarySpec -only-testing:SessionTests/LocalMediaAttachmentSpec -only-testing:SessionTests/LocalGIFConverterSpec -only-testing:SessionTests/LocalMediaImporterSpec >"$RUNNER_TEMP/local-media.log" 2>&1 || {
+          xcodebuild test -jobs 2 "${args[@]}" -only-testing:SessionTests/LocalMediaLibrarySpec -only-testing:SessionTests/LocalMediaAttachmentSpec -only-testing:SessionTests/LocalGIFConverterSpec -only-testing:SessionTests/LocalMediaImporterSpec >"$RUNNER_TEMP/local-media.log" 2>&1 || {
             grep -E 'error:|^Test Case|^Testing failed|^Failing tests:' "$RUNNER_TEMP/local-media.log" | tail -100
             tail -30 "$RUNNER_TEMP/local-media.log"
             exit 1
