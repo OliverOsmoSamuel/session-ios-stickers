@@ -75,7 +75,7 @@ public extension UserDefaults {
     static let applicationGroup: String = {
         guard !cachedApplicationGroup.isEmpty else {
             let dynamicAppGroupsId: String = (Bundle.main.infoDictionary?["AppGroupsId"] as? String)
-                .defaulting(to: "group.com.loki-project.loki-messenger")
+                .defaulting(to: "group.io.github.oliverosmosamuel.sessionstickers")
             
             _cachedApplicationGroup.set(to: dynamicAppGroupsId)
             return dynamicAppGroupsId
