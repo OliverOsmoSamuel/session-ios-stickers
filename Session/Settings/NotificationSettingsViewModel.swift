@@ -50,7 +50,8 @@ class NotificationSettingsViewModel: SessionTableViewModel, NavigatableStateHold
     }
     
     public enum TableItem: Differentiable {
-        case strategyUseFastMode
+        case forkAlerts
+        case testAlert
         case strategyDeviceSettings
         case styleSound
         case styleSoundWhenAppIsOpen
@@ -60,7 +61,7 @@ class NotificationSettingsViewModel: SessionTableViewModel, NavigatableStateHold
     // MARK: - Content
     
     public struct State: ObservableKeyProvider {
-        let isUsingFullAPNs: Bool
+        let forkNotificationsMuted: Bool
         let notificationSound: Preferences.Sound
         let playNotificationSoundInForeground: Bool
         let previewType: Preferences.NotificationPreviewType
@@ -74,7 +75,7 @@ class NotificationSettingsViewModel: SessionTableViewModel, NavigatableStateHold
         }
         
         public let observedKeys: Set<ObservableKey> = [
-            .userDefault(.isUsingFullAPNs),
+            .userDefault(.forkNotificationsMuted),
             .setting(.defaultNotificationSound),
             .setting(.playNotificationSoundInForeground),
             .setting(.preferencesNotificationPreviewType)
@@ -82,7 +83,7 @@ class NotificationSettingsViewModel: SessionTableViewModel, NavigatableStateHold
         
         static func initialState() -> State {
             return State(
-                isUsingFullAPNs: false,
+                forkNotificationsMuted: false,
                 notificationSound: .defaultNotificationSound,
                 playNotificationSoundInForeground: false,
                 previewType: .defaultPreviewType
@@ -113,14 +114,14 @@ class NotificationSettingsViewModel: SessionTableViewModel, NavigatableStateHold
         isInitialQuery: Bool,
         using dependencies: Dependencies
     ) async -> State {
-        var isUsingFullAPNs: Bool = previousState.isUsingFullAPNs
+        var forkNotificationsMuted: Bool = previousState.forkNotificationsMuted
         var notificationSound: Preferences.Sound = previousState.notificationSound
         var playNotificationSoundInForeground: Bool = previousState.playNotificationSoundInForeground
         var previewType: Preferences.NotificationPreviewType = previousState.previewType
         
         /// If this is the initial query then we need to fetch the initial state
         if isInitialQuery {
-            isUsingFullAPNs = dependencies[defaults: .standard, key: .isUsingFullAPNs]
+            forkNotificationsMuted = dependencies[defaults: .standard, key: .forkNotificationsMuted]
             
             dependencies.mutate(cache: .libSession) { libSession in
                 notificationSound = libSession.get(.defaultNotificationSound)
@@ -134,8 +135,8 @@ class NotificationSettingsViewModel: SessionTableViewModel, NavigatableStateHold
         /// Process any event changes
         events.forEach { event in
             switch (event.key, event.value) {
-                case (.userDefault(.isUsingFullAPNs), let updatedValue as Bool):
-                    isUsingFullAPNs = updatedValue
+                case (.userDefault(.forkNotificationsMuted), let updatedValue as Bool):
+                    forkNotificationsMuted = updatedValue
                     
                 case (.setting(.defaultNotificationSound), let updatedValue as Preferences.Sound):
                     notificationSound = updatedValue
@@ -151,7 +152,7 @@ class NotificationSettingsViewModel: SessionTableViewModel, NavigatableStateHold
         }
         
         return State(
-            isUsingFullAPNs: isUsingFullAPNs,
+            forkNotificationsMuted: forkNotificationsMuted,
             notificationSound: notificationSound,
             playNotificationSoundInForeground: playNotificationSoundInForeground,
             previewType: previewType
@@ -168,23 +169,23 @@ class NotificationSettingsViewModel: SessionTableViewModel, NavigatableStateHold
                 model: .strategy,
                 elements: [
                     SessionCell.Info(
-                        id: .strategyUseFastMode,
+                        id: .forkAlerts,
                         title: SessionCell.TextInfo(
-                            "useFastMode".localized(),
+                            "Session Stickers notifications",
                             font: .title,
                             accessibility: Accessibility(
-                                identifier: "preferences-option-enable-push"
+                                identifier: "fork-notifications"
                             )
                         ),
                         subtitle: SessionCell.TextInfo(
-                            "notificationsFastModeDescriptionIos".localized(),
+                            "Show alerts and badges when this app receives messages. Background checks depend on iOS and may be delayed. Turn off to use stock Session for alerts.",
                             font: .subtitle
                         ),
                         trailingAccessory: .toggle(
-                            state.isUsingFullAPNs,
-                            oldValue: previousState.isUsingFullAPNs,
+                            !state.forkNotificationsMuted,
+                            oldValue: !previousState.forkNotificationsMuted,
                             accessibility: Accessibility(
-                                identifier: "Use Fast Mode - Switch"
+                                identifier: "Session Stickers notifications switch"
                             )
                         ),
                         styling: SessionCell.StyleInfo(
@@ -192,12 +193,21 @@ class NotificationSettingsViewModel: SessionTableViewModel, NavigatableStateHold
                             customPadding: SessionCell.Padding(bottom: Values.verySmallSpacing)
                         ),
                         onTap: { [dependencies = viewModel.dependencies] in
-                            dependencies[defaults: .standard, key: .isUsingFullAPNs] = !state.isUsingFullAPNs
-
-                            // Force sync the push tokens on change
-                            Task.detached(priority: .userInitiated) {
-                                try? await SyncPushTokensJob.run(uploadOnlyIfStale: false, using: dependencies)
+                            Task { @MainActor in
+                                await ForkAlerts.setEnabled(!ForkAlerts.enabled(using: dependencies), using: dependencies)
                             }
+                        }
+                    ),
+                    SessionCell.Info(
+                        id: .testAlert,
+                        title: "Test local notification",
+                        subtitle: SessionCell.TextInfo(
+                            state.forkNotificationsMuted ? "Turn notifications on first." : "Checks this iPhone’s alert permission. If blocked, opens iOS Settings.",
+                            font: .subtitle
+                        ),
+                        isEnabled: !state.forkNotificationsMuted,
+                        onTap: { [dependencies = viewModel.dependencies] in
+                            Task { @MainActor in await ForkAlerts.sendTest(using: dependencies) }
                         }
                     ),
                     SessionCell.Info(

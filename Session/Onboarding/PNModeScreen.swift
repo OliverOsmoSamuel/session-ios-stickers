@@ -4,18 +4,19 @@ import SwiftUI
 import Combine
 import SessionUIKit
 import SessionNetworkingKit
+import SessionMessagingKit
 import SignalUtilitiesKit
 import SessionUtilitiesKit
 
 enum PNMode {
-    case fast
-    case slow
+    case localAlerts
+    case muted
 }
 
 struct PNModeScreen: View {
     @EnvironmentObject var host: HostWrapper
     
-    @State private var currentSelection: PNMode = .fast
+    @State private var currentSelection: PNMode = .localAlerts
     
     private let dependencies: Dependencies
     fileprivate let initialFlow: Onboarding.Flow
@@ -27,24 +28,23 @@ struct PNModeScreen: View {
     
     let options: [PNOptionView.Info] = [
         PNOptionView.Info(
-            mode: .fast,
-            title: "notificationsFastMode".localized(),
-            explanation: "notificationsFastModeDescriptionIos".localized(),
+            mode: .localAlerts,
+            title: "Local notifications",
+            explanation: "Get alerts when this app finds new messages. iOS decides when to check in the background, so alerts can be delayed.",
             isRecommended: true,
             accessibility: Accessibility(
-                identifier: "Fast mode notifications button",
-                label: "Fast mode notifications button"
+                identifier: "Local notifications button",
+                label: "Local notifications button"
             )
         ),
         PNOptionView.Info(
-            mode: .slow,
-            title: "notificationsSlowMode".localized(),
-            explanation: "notificationsSlowModeDescription"
-                .localized(),
+            mode: .muted,
+            title: "Off",
+            explanation: "Keep this app quiet if stock Session already alerts you.",
             isRecommended: false,
             accessibility: Accessibility(
-                identifier: "Slow mode notifications button",
-                label: "Slow mode notifications button"
+                identifier: "Mute notifications button",
+                label: "Mute notifications button"
             )
         )
     ]
@@ -64,10 +64,7 @@ struct PNModeScreen: View {
                     .font(.system(size: Values.veryLargeFontSize))
                     .foregroundColor(themeColor: .textPrimary)
                 
-                Text(
-                    "onboardingMessageNotificationExplanation"
-                        .localized()
-                )
+                Text("This setting only affects Session Stickers. Instant push is unavailable in this unofficial build.")
                 .font(.system(size: Values.smallFontSize))
                 .foregroundColor(themeColor: .textPrimary)
                 .padding(.vertical, Values.mediumSpacing)
@@ -127,8 +124,11 @@ struct PNModeScreen: View {
     
     private func register() {
         Task(priority: .userInitiated) { [initialFlow, dependencies] in
-            /// Store whether we want to use APNS
-            await dependencies[singleton: .onboarding].setUseAPNS(currentSelection == .fast)
+            await dependencies[singleton: .onboarding].setUseAPNS(false)
+            ForkAlerts.save(enabled: currentSelection == .localAlerts, using: dependencies)
+            if currentSelection == .localAlerts {
+                await dependencies[singleton: .notificationsManager].registerSystemNotificationSettings()
+            }
             
             /// If we are registering then we can just continue on
             guard initialFlow != .register else {

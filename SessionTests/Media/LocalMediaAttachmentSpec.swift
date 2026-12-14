@@ -1,6 +1,7 @@
 // Copyright © 2026 Session Stickers contributors. GPL-3.0.
 
 import UIKit
+import TestUtilities
 import Quick
 import Nimble
 import SessionUtilitiesKit
@@ -24,6 +25,26 @@ class LocalMediaAttachmentSpec: AsyncSpec {
                 expect(components?.queryItems?.first(where: { $0.name == "q" })?.value).to(equal(term))
                 expect(GiphyAPI.endpoint(for: kind, query: nil)?.path).to(equal("/v1/" + catalog + "/trending"))
             }
+        }
+
+        it("shows the local WhatsApp export instructions before asking for a ZIP") {
+            try await testWhatsAppMenu()
+        }
+
+        it("keeps the notification switch local, persistent and independent of remote push") {
+            let suite = "SessionStickersTests." + UUID().uuidString
+            guard let store = UserDefaults(suiteName: suite) else { return fail("No test defaults") }
+            defer { store.removePersistentDomain(forName: suite) }
+            let deps = TestDependencies { $0.set(defaults: .standard, to: store) }
+            expect(ForkAlerts.enabled(using: deps)).to(beTrue())
+            ForkAlerts.save(enabled: false, using: deps)
+            let reopened = TestDependencies { $0.set(defaults: .standard, to: UserDefaults(suiteName: suite)!) }
+            expect(ForkAlerts.enabled(using: reopened)).to(beFalse())
+            expect(ForkAlerts.badge(9, using: reopened)).to(equal(0))
+            ForkAlerts.save(enabled: true, using: reopened)
+            expect(ForkAlerts.enabled(using: deps)).to(beTrue())
+            expect(ForkAlerts.badge(9, using: deps)).to(equal(9))
+            expect(deps[defaults: .standard, key: .isUsingFullAPNs]).to(beFalse())
         }
 
         it("prepares independent repeat sends and round trips through Session attachment crypto") {
@@ -53,6 +74,35 @@ class LocalMediaAttachmentSpec: AsyncSpec {
     }
 
     @MainActor
+    private static func testWhatsAppMenu() async throws {
+        let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
+        let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow()
+        let gallery = LocalMediaGallery(onSearch: { _, _ in fail("No online search") }) { _ in fail("No send") }
+        let navigation = UINavigationController(rootViewController: gallery)
+        window.rootViewController = navigation
+        window.isHidden = false
+        defer {
+            navigation.dismiss(animated: false)
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+        gallery.loadViewIfNeeded()
+        window.layoutIfNeeded()
+        for _ in 0..<100 where gallery.view.window == nil { try await Task.sleep(nanoseconds: 50_000_000) }
+        guard let action = gallery.navigationItem.rightBarButtonItem?.menu?.children.first as? UIAction else {
+            return fail("Missing WhatsApp menu item")
+        }
+        let whatsapp = UIButton(type: .system, primaryAction: action)
+        whatsapp.sendActions(for: .primaryActionTriggered)
+        for _ in 0..<100 where gallery.presentedViewController == nil { try await Task.sleep(nanoseconds: 50_000_000) }
+        guard let dialog = gallery.presentedViewController as? UIAlertController else {
+            return fail("Missing WhatsApp export guidance")
+        }
+        expect(dialog.message).to(contain("Attach Media"))
+        expect(dialog.actions.first?.title).to(equal("Choose ZIP"))
+    }
+
+    @MainActor
     private static func testPicker() async throws {
         let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
         let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow()
@@ -77,7 +127,10 @@ class LocalMediaAttachmentSpec: AsyncSpec {
         gallery.view.layoutIfNeeded()
         guard let tabs = gallery.view.subviews.compactMap({ $0 as? UISegmentedControl }).first,
               let button = gallery.navigationItem.rightBarButtonItem,
-              let selector = button.action else { return fail("Missing gallery controls") }
+              let actions = button.menu?.children as? [UIAction],
+              actions.count == 2 else { return fail("Missing import menu") }
+        expect(actions.map { $0.title }).to(equal(["WhatsApp", "Files"]))
+        expect(gallery.documentPicker(forWhatsApp: true).allowsMultipleSelection).to(beFalse())
         expect(tabs.titleForSegment(at: 0)).to(equal("Stickers"))
         expect(tabs.titleForSegment(at: 1)).to(equal("GIFs"))
         guard let search = gallery.view.subviews.compactMap({ $0 as? UIButton }).first(where: {
@@ -92,9 +145,8 @@ class LocalMediaAttachmentSpec: AsyncSpec {
         search.sendActions(for: .touchUpInside)
         expect(searches).to(equal([.sticker, .gif]))
         expect(button.isEnabled).to(beTrue())
-        guard UIApplication.shared.sendAction(selector, to: button.target, from: button, for: nil) else {
-            return fail("Import action not delivered")
-        }
+        let files = UIButton(type: .system, primaryAction: actions[1])
+        files.sendActions(for: .primaryActionTriggered)
         for _ in 0..<100 where gallery.presentedViewController == nil {
             try await Task.sleep(nanoseconds: 50_000_000)
         }
