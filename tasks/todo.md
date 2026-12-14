@@ -1,0 +1,19 @@
+# Tasks and evidence
+
+Each line names its dependency and verification. Check only after observing the result. Record external blockers separately.
+
+- [ ] 1. From 2.15.8, isolate app and extension IDs, group and keychain. Inspect all three products and entitlements for collisions and build both targets.
+- [ ] 2. After 1, distinguish app and extension labels, links and background tasks. Verify the fork label, group fallback, URL schemes and startup alongside stock.
+- [ ] 3. After 2, save one validated WebP or PNG locally. Test invalid type, duplicates, protected persistence and restart with temporary storage.
+- [ ] 4. After 3, add Stickers beside GIFs and the two accessible local tabs. Use Files to import and reopen one sticker offline, check Giphy stays separate.
+- [ ] 5. After 4, open normal approval from the gallery. Test encrypted size rejection, cancel, correct media type and second send without losing the saved original.
+- [ ] Checkpoint A. Run the actual composer entry on both sizes. Attempt local development signing and owner-device install after verifying isolation. Record launch and delivery independently.
+- [ ] 6. After 5, support animated WebP and GIF, alpha, multi-file review and removal. Decode synthetic frame and alpha samples before and after preparation. Check no unexpected persistence.
+- [ ] 7. After 6, clear the library on data reset and discard cancelled and stale staging. Test deletion safety with synthetic app data only.
+- [ ] 8. After 7, pin and credit ZIPFoundation. Build against the lockfile and check that archives are read with bounded callbacks, never extracted by path.
+- [ ] 9. After 8, integrate ZIP review and counts. Exercise bad paths, links, malformed archives, CRC, invalid types, entries, byte limits, nested ZIPs, duplicates and transcripts.
+- [ ] 10. After 9, convert selected short silent GIF-labelled clips and explicit local MP4s. Verify looping GIF output, rejection of ordinary ZIP videos, audio, long or oversized clips and cleanup.
+- [ ] Checkpoint B. Repeat a mixed batch through Files on both sizes, check selection, cancellation, relaunch, offline behavior, removal and repeat sending.
+- [ ] 11. After 10, document unofficial status, licensing, signing, limits and physical test procedure. Build both destinations and run regression tests. Verify live delivery only with authorized test endpoints.
+- [ ] 12. After 11, configure Swift CodeQL, review the diff independently, address findings, inspect outgoing history and publish the fork-only PR. Verify checks and capture the final state.
+- [ ] Checkpoint C. Report PR, checks, simulator tests, signing, installs, launches, sender and recipient observations individually. Leave unverified cases open.
