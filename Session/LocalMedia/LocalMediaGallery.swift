@@ -53,9 +53,15 @@ final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
         navigationItem.leftBarButtonItem = UIBarButtonItem(
             barButtonSystemItem: .close, target: self, action: #selector(close)
         )
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
-            title: "Import", style: .plain, target: self, action: #selector(importFiles)
-        )
+        let importMenu = UIMenu(children: [
+            UIAction(title: "WhatsApp", image: UIImage(systemName: "bubble.left.and.bubble.right")) { [weak self] _ in
+                self?.showWhatsAppInstructions()
+            },
+            UIAction(title: "Files", image: UIImage(systemName: "folder")) { [weak self] _ in
+                self?.pickFiles(forWhatsApp: false)
+            }
+        ])
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Import", image: nil, primaryAction: nil, menu: importMenu)
         navigationItem.rightBarButtonItem?.accessibilityIdentifier = "importLocalMedia"
         tabs.selectedSegmentIndex = 0
         tabs.accessibilityIdentifier = "localMediaTabs"
@@ -72,10 +78,11 @@ final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
         emptyLabel.textAlignment = .center
         emptyLabel.numberOfLines = 0
         emptyLabel.themeTextColor = .textSecondary
-        emptyImportButton.setTitle("Import from Files", for: .normal)
+        emptyImportButton.setTitle("Import", for: .normal)
         emptyImportButton.titleLabel?.font = .preferredFont(forTextStyle: .headline)
         emptyImportButton.titleLabel?.adjustsFontForContentSizeCategory = true
-        emptyImportButton.addTarget(self, action: #selector(importFiles), for: .touchUpInside)
+        emptyImportButton.menu = importMenu
+        emptyImportButton.showsMenuAsPrimaryAction = true
         emptyImportButton.accessibilityIdentifier = "emptyImportLocalMedia"
         statusLabel.font = .preferredFont(forTextStyle: .footnote)
         statusLabel.adjustsFontForContentSizeCategory = true
@@ -164,13 +171,36 @@ final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
         if isImporting { spinner.startAnimating() } else { spinner.stopAnimating() }
     }
 
-    @objc private func importFiles() {
-        let picker: UIDocumentPickerViewController = UIDocumentPickerViewController(
-            forOpeningContentTypes: [.webP, .png, .gif, .mpeg4Movie, .zip], asCopy: false
+    private func showWhatsAppInstructions() {
+        let alert = UIAlertController(
+            title: "Import from WhatsApp",
+            message: "In WhatsApp, open the chat info and choose Export Chat → Attach Media → Save to Files.\n\nSelect the ZIP without unzipping it. Only the media you select will be saved. The original ZIP in Files still contains your chat.",
+            preferredStyle: .alert
         )
+        alert.addAction(UIAlertAction(title: "Choose ZIP", style: .default) { [weak self] _ in
+            self?.pickFiles(forWhatsApp: true)
+        })
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        present(alert, animated: true)
+    }
+
+    func documentPicker(forWhatsApp: Bool) -> UIDocumentPickerViewController {
+        let types: [UTType] = forWhatsApp ? [.zip] : [.webP, .png, .gif, .mpeg4Movie, .zip]
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: false)
         picker.delegate = self
-        picker.allowsMultipleSelection = true
-        present(picker, animated: true)
+        picker.allowsMultipleSelection = !forWhatsApp
+        return picker
+    }
+
+    private func pickFiles(forWhatsApp: Bool) {
+        guard !isImporting else { return }
+        if let alert = presentedViewController as? UIAlertController {
+            alert.dismiss(animated: true) { [weak self] in
+                self?.pickFiles(forWhatsApp: forWhatsApp)
+            }
+            return
+        }
+        present(documentPicker(forWhatsApp: forWhatsApp), animated: true)
     }
 
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
