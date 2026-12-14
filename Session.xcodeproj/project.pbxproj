@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5A4600000000000000000004 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 5A4600000000000000000005 /* ZIPFoundation */; };
+		5A4600000000000000000002 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 5A4600000000000000000003 /* ZIPFoundation */; };
 		3430FE181F7751D4000EC51B /* GiphyAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3430FE171F7751D4000EC51B /* GiphyAPI.swift */; };
 		34661FB820C1C0D60056EDD6 /* message_sent.aiff in Resources */ = {isa = PBXBuildFile; fileRef = 34661FB720C1C0D60056EDD6 /* message_sent.aiff */; };
 		346B66311F4E29B200E5122F /* CropScaleImageViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 346B66301F4E29B200E5122F /* CropScaleImageViewController.swift */; };
@@ -3229,6 +3231,7 @@
 				D2179CFE16BB0B480006F3AB /* SystemConfiguration.framework in Frameworks */,
 				D2179CFC16BB0B3A0006F3AB /* CoreTelephony.framework in Frameworks */,
 				FD360EA42ECAA97D0050CAF4 /* SDWebImageWebPCoder in Frameworks */,
+				5A4600000000000000000002 /* ZIPFoundation in Frameworks */,
 				D221A08E169C9E5E00537ABF /* UIKit.framework in Frameworks */,
 				D221A090169C9E5E00537ABF /* Foundation.framework in Frameworks */,
 				D221A0E8169DFFC500537ABF /* AVFoundation.framework in Frameworks */,
@@ -3255,6 +3258,7 @@
 				FD5973152F7608FE00DB345A /* GRDB-dynamic in Frameworks */,
 				FD2DD5902C6DD13C0073D9BE /* DifferenceKit in Frameworks */,
 				FD6A39322C2AD33E00762359 /* Quick in Frameworks */,
+				5A4600000000000000000004 /* ZIPFoundation in Frameworks */,
 				FD6A393B2C2AD3A300762359 /* Nimble in Frameworks */,
 				FDEF30A62F2975BE0004C5BD /* TestUtilities.framework in Frameworks */,
 			);
@@ -6649,6 +6653,7 @@
 				FD360E9F2ECAA96B0050CAF4 /* Punycode */,
 				FD360EA12ECAA9780050CAF4 /* SwiftProtobuf */,
 				FD360EA32ECAA97D0050CAF4 /* SDWebImageWebPCoder */,
+				5A4600000000000000000003 /* ZIPFoundation */,
 				FD360EA52ECAA98B0050CAF4 /* NVActivityIndicatorView */,
 				FD360EAA2ECAB0E70050CAF4 /* SDWebImage */,
 				FDFFD9162EEBC05C0084F85B /* DeviceKit */,
@@ -6676,6 +6681,7 @@
 			name = SessionTests;
 			packageProductDependencies = (
 				FD6A39312C2AD33E00762359 /* Quick */,
+				5A4600000000000000000005 /* ZIPFoundation */,
 				FD6A393A2C2AD3A300762359 /* Nimble */,
 				FD2DD58F2C6DD13C0073D9BE /* DifferenceKit */,
 				FD5973142F7608FE00DB345A /* GRDB-dynamic */,
@@ -6972,6 +6978,7 @@
 				946F5A712D5DA3AC00A5ADCE /* XCRemoteSwiftPackageReference "PunycodeSwift" */,
 				FD6673F42D7021E700041530 /* XCRemoteSwiftPackageReference "libsession-util-spm" */,
 				FDEFDC712E8B9F3300EBCD81 /* XCRemoteSwiftPackageReference "SDWebImageWebPCoder" */,
+				5A4600000000000000000001 /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
 				FD360EA72ECAB0D20050CAF4 /* XCRemoteSwiftPackageReference "SDWebImage" */,
 				FDFFD9152EEBC05C0084F85B /* XCRemoteSwiftPackageReference "DeviceKit" */,
 			);
@@ -12629,6 +12636,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		5A4600000000000000000001 /* XCRemoteSwiftPackageReference "ZIPFoundation" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/weichsel/ZIPFoundation.git";
+			requirement = {
+				kind = exactVersion;
+				version = 0.9.21;
+			};
+		};
 		946F5A712D5DA3AC00A5ADCE /* XCRemoteSwiftPackageReference "PunycodeSwift" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/gumob/PunycodeSwift.git";
@@ -12752,6 +12767,16 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		5A4600000000000000000005 /* ZIPFoundation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A4600000000000000000001 /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
+			productName = ZIPFoundation;
+		};
+		5A4600000000000000000003 /* ZIPFoundation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A4600000000000000000001 /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
+			productName = ZIPFoundation;
+		};
 		940978602E655C2F00925B36 /* CocoaLumberjackSwift */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = FD6A38E72C2A630E00762359 /* XCRemoteSwiftPackageReference "CocoaLumberjack" */;
