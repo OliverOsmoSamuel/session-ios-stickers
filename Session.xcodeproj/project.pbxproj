@@ -7,6 +7,15 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5A4800000000000000000002 /* WhatsAppGuide.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 5A4800000000000000000001 /* WhatsAppGuide.mp4 */; };
+		5A4700000000000000000008 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 5A4700000000000000000007 /* ZIPFoundation */; };
+		5A4700000000000000000006 /* LocalGIFConverter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 925A3CC201902D6EC56DA20A /* LocalGIFConverter.swift */; };
+		5A4700000000000000000005 /* LocalMediaImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D3013D41A5DB8FB94058461 /* LocalMediaImporter.swift */; };
+		5A4700000000000000000004 /* LocalMediaLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60319F89167169C85D7F353B /* LocalMediaLibrary.swift */; };
+		5A4700000000000000000003 /* SharedExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4700000000000000000001 /* SharedExport.swift */; };
+		5A4700000000000000000002 /* SharedExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4700000000000000000001 /* SharedExport.swift */; };
+		5A4600000000000000000004 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 5A4600000000000000000005 /* ZIPFoundation */; };
+		5A4600000000000000000002 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 5A4600000000000000000003 /* ZIPFoundation */; };
 		3430FE181F7751D4000EC51B /* GiphyAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3430FE171F7751D4000EC51B /* GiphyAPI.swift */; };
 		34661FB820C1C0D60056EDD6 /* message_sent.aiff in Resources */ = {isa = PBXBuildFile; fileRef = 34661FB720C1C0D60056EDD6 /* message_sent.aiff */; };
 		346B66311F4E29B200E5122F /* CropScaleImageViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 346B66301F4E29B200E5122F /* CropScaleImageViewController.swift */; };
@@ -17,6 +26,12 @@
 		3496956021A2FC8100DCFE74 /* CloudKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3496955F21A2FC8100DCFE74 /* CloudKit.framework */; };
 		34A8B3512190A40E00218A25 /* MediaAlbumView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34A8B3502190A40E00218A25 /* MediaAlbumView.swift */; };
 		34B6A903218B3F63007C4606 /* TypingIndicatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34B6A902218B3F62007C4606 /* TypingIndicatorView.swift */; };
+		2305BA2E0AD0CE52BC262376 /* LocalMediaLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60319F89167169C85D7F353B /* LocalMediaLibrary.swift */; };
+		BA3BD725599265BAA07411DC /* LocalMediaGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD7564D210A1F4716674CD11 /* LocalMediaGallery.swift */; };
+		1C57C4DB78D1B1C393F553E3 /* LocalMediaAttachment.swift in Sources */ = {isa = PBXBuildFile; fileRef = A762D2DCA98A427A158FD581 /* LocalMediaAttachment.swift */; };
+		F30481EC4F1ED68B91593180 /* LocalMediaBatchReview.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCC92331339ECA47674AE6CD /* LocalMediaBatchReview.swift */; };
+		93FC6BD669D86CF98496D6A1 /* LocalGIFConverter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 925A3CC201902D6EC56DA20A /* LocalGIFConverter.swift */; };
+		B95D21EAB35D714009DD02FB /* LocalMediaImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D3013D41A5DB8FB94058461 /* LocalMediaImporter.swift */; };
 		34BECE2E1F7ABCE000D7438D /* GifPickerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34BECE2D1F7ABCE000D7438D /* GifPickerViewController.swift */; };
 		34BECE301F7ABCF800D7438D /* GifPickerLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34BECE2F1F7ABCF800D7438D /* GifPickerLayout.swift */; };
 		34C3C78D20409F320000134C /* Opening.m4r in Resources */ = {isa = PBXBuildFile; fileRef = 34C3C78C20409F320000134C /* Opening.m4r */; };
@@ -278,6 +293,7 @@
 		AA01F0011000000000000002 /* ProStatsReaderSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA01F0011000000000000001 /* ProStatsReaderSpec.swift */; };
 		AA01F0021000000000000002 /* ProBadgeFirstProofSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA01F0021000000000000001 /* ProBadgeFirstProofSpec.swift */; };
 		85B36C45197306C2775FD144 /* SessionProGateSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = A33C14719672DE03093F72B4 /* SessionProGateSpec.swift */; };
+		AF11CC0F791E2B149BB12767 /* StickersIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = AF11CC0F791E2B149BB12768 /* StickersIcon.icon */; };
 		B66DBF4A19D5BBC8006EA940 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B66DBF4919D5BBC8006EA940 /* Images.xcassets */; };
 		B67EBF5D19194AC60084CCFD /* Settings.bundle in Resources */ = {isa = PBXBuildFile; fileRef = B67EBF5C19194AC60084CCFD /* Settings.bundle */; };
 		B6B226971BE4B7D200860F4D /* ContactsUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B6B226961BE4B7D200860F4D /* ContactsUI.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
@@ -1027,6 +1043,10 @@
 		A68275C9ADDA97ED7D601164 /* SessionCallManagerSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 776965097C448BE80AA797FD /* SessionCallManagerSpec.swift */; };
 		8F296D67356267D9EE81B001 /* MainAppContextSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E687678AB6CFE9CD65B4B3C /* MainAppContextSpec.swift */; };
 		FDA1B3012F0000010000AAAA /* MediaGalleryViewModelSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDA1B3022F0000020000AAAA /* MediaGalleryViewModelSpec.swift */; };
+		A18FD246F3ABBC8F5A5FE8AD /* LocalMediaLibrarySpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 919A372D24E66DA80C5BEC75 /* LocalMediaLibrarySpec.swift */; };
+		00B617F4B7AD1869FA2D83A7 /* LocalMediaAttachmentSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = AED8200001F8AA8F0C2DD79A /* LocalMediaAttachmentSpec.swift */; };
+		EA14F3859E099BD89EC31772 /* LocalGIFConverterSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49B801C0B9646640CE19737B /* LocalGIFConverterSpec.swift */; };
+		E53F3309DF433723F6AB737C /* LocalMediaImporterSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = F520D3A179CBFB0ED4A598EF /* LocalMediaImporterSpec.swift */; };
 		A7C3E1F02B9D4C6E8F1A2B30 /* PhotoCaptureOutputSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C3E1F02B9D4C6E8F1A2B31 /* PhotoCaptureOutputSpec.swift */; };
 		E196D098452F6B9DDAD61C54 /* PhotoCollectionPickerViewModelSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ABECB6C16AF21D15BF53D28 /* PhotoCollectionPickerViewModelSpec.swift */; };
 		FDA1E0022F0A11B000A11B02 /* FileServerParsedDownloadUrlSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDA1E0012F0A11B000A11B01 /* FileServerParsedDownloadUrlSpec.swift */; };
@@ -1816,6 +1836,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		5A4800000000000000000001 /* WhatsAppGuide.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = Session/LocalMedia/WhatsAppGuide.mp4; sourceTree = SOURCE_ROOT; };
+		5A4700000000000000000001 /* SharedExport.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Session/LocalMedia/SharedExport.swift; sourceTree = SOURCE_ROOT; };
 		25F58B94BEC98FEA256CE42F /* GetProStatusResponse.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GetProStatusResponse.swift; sourceTree = "<group>"; };
 		3430FE171F7751D4000EC51B /* GiphyAPI.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GiphyAPI.swift; sourceTree = "<group>"; };
 		34661FB720C1C0D60056EDD6 /* message_sent.aiff */ = {isa = PBXFileReference; lastKnownFileType = audio.aiff; name = message_sent.aiff; path = Session/Meta/AudioFiles/message_sent.aiff; sourceTree = SOURCE_ROOT; };
@@ -1827,6 +1849,12 @@
 		34A8B3502190A40E00218A25 /* MediaAlbumView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MediaAlbumView.swift; sourceTree = "<group>"; };
 		34B0796E1FD07B1E00E248C2 /* SignalShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SignalShareExtension.entitlements; sourceTree = "<group>"; };
 		34B6A902218B3F62007C4606 /* TypingIndicatorView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TypingIndicatorView.swift; sourceTree = "<group>"; };
+		60319F89167169C85D7F353B /* LocalMediaLibrary.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Session/LocalMedia/LocalMediaLibrary.swift; sourceTree = SOURCE_ROOT; };
+		FD7564D210A1F4716674CD11 /* LocalMediaGallery.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Session/LocalMedia/LocalMediaGallery.swift; sourceTree = SOURCE_ROOT; };
+		A762D2DCA98A427A158FD581 /* LocalMediaAttachment.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Session/LocalMedia/LocalMediaAttachment.swift; sourceTree = SOURCE_ROOT; };
+		DCC92331339ECA47674AE6CD /* LocalMediaBatchReview.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Session/LocalMedia/LocalMediaBatchReview.swift; sourceTree = SOURCE_ROOT; };
+		925A3CC201902D6EC56DA20A /* LocalGIFConverter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Session/LocalMedia/LocalGIFConverter.swift; sourceTree = SOURCE_ROOT; };
+		3D3013D41A5DB8FB94058461 /* LocalMediaImporter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Session/LocalMedia/LocalMediaImporter.swift; sourceTree = SOURCE_ROOT; };
 		34BECE2D1F7ABCE000D7438D /* GifPickerViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GifPickerViewController.swift; sourceTree = "<group>"; };
 		34BECE2F1F7ABCF800D7438D /* GifPickerLayout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GifPickerLayout.swift; sourceTree = "<group>"; };
 		34C3C78C20409F320000134C /* Opening.m4r */ = {isa = PBXFileReference; lastKnownFileType = file; path = Opening.m4r; sourceTree = "<group>"; };
@@ -2101,6 +2129,7 @@
 		A33C14719672DE03093F72B4 /* SessionProGateSpec.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SessionProGateSpec.swift; path = SessionMessagingKitTests/SessionPro/SessionProGateSpec.swift; sourceTree = SOURCE_ROOT; };
 		B60EDE031A05A01700D73516 /* AudioToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AudioToolbox.framework; path = System/Library/Frameworks/AudioToolbox.framework; sourceTree = SDKROOT; };
 		B657DDC91911A40500F45B0C /* Signal.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Signal.entitlements; sourceTree = "<group>"; };
+		AF11CC0F791E2B149BB12768 /* StickersIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = StickersIcon.icon; sourceTree = "<group>"; };
 		B66DBF4919D5BBC8006EA940 /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Images.xcassets; sourceTree = "<group>"; };
 		B67EBF5C19194AC60084CCFD /* Settings.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; name = Settings.bundle; path = Session/Meta/Settings.bundle; sourceTree = SOURCE_ROOT; };
 		B6B226961BE4B7D200860F4D /* ContactsUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ContactsUI.framework; path = System/Library/Frameworks/ContactsUI.framework; sourceTree = SDKROOT; };
@@ -2737,6 +2766,10 @@
 		198831ED1CD1B69E07D8099F /* ForegroundSceneGateSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForegroundSceneGateSpec.swift; sourceTree = "<group>"; };
 		776965097C448BE80AA797FD /* SessionCallManagerSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionCallManagerSpec.swift; sourceTree = "<group>"; };
 		8E687678AB6CFE9CD65B4B3C /* MainAppContextSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainAppContextSpec.swift; sourceTree = "<group>"; };
+		919A372D24E66DA80C5BEC75 /* LocalMediaLibrarySpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalMediaLibrarySpec.swift; sourceTree = "<group>"; };
+		AED8200001F8AA8F0C2DD79A /* LocalMediaAttachmentSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalMediaAttachmentSpec.swift; sourceTree = "<group>"; };
+		49B801C0B9646640CE19737B /* LocalGIFConverterSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalGIFConverterSpec.swift; sourceTree = "<group>"; };
+		F520D3A179CBFB0ED4A598EF /* LocalMediaImporterSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalMediaImporterSpec.swift; sourceTree = "<group>"; };
 		A7C3E1F02B9D4C6E8F1A2B31 /* PhotoCaptureOutputSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCaptureOutputSpec.swift; sourceTree = "<group>"; };
 		6ABECB6C16AF21D15BF53D28 /* PhotoCollectionPickerViewModelSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCollectionPickerViewModelSpec.swift; sourceTree = "<group>"; };
 		FDA1B3022F0000020000AAAA /* MediaGalleryViewModelSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaGalleryViewModelSpec.swift; sourceTree = "<group>"; };
@@ -3080,6 +3113,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5A4700000000000000000008 /* ZIPFoundation in Frameworks */,
 				FD860CC92D6ED2ED00BBE29C /* DifferenceKit in Frameworks */,
 				C32824D325C9F9790062D0A7 /* SessionNetworkingKit.framework in Frameworks */,
 				FD5973082F74E3C100DB345A /* GRDB-dynamic in Frameworks */,
@@ -3221,6 +3255,7 @@
 				D2179CFE16BB0B480006F3AB /* SystemConfiguration.framework in Frameworks */,
 				D2179CFC16BB0B3A0006F3AB /* CoreTelephony.framework in Frameworks */,
 				FD360EA42ECAA97D0050CAF4 /* SDWebImageWebPCoder in Frameworks */,
+				5A4600000000000000000002 /* ZIPFoundation in Frameworks */,
 				D221A08E169C9E5E00537ABF /* UIKit.framework in Frameworks */,
 				D221A090169C9E5E00537ABF /* Foundation.framework in Frameworks */,
 				D221A0E8169DFFC500537ABF /* AVFoundation.framework in Frameworks */,
@@ -3247,6 +3282,7 @@
 				FD5973152F7608FE00DB345A /* GRDB-dynamic in Frameworks */,
 				FD2DD5902C6DD13C0073D9BE /* DifferenceKit in Frameworks */,
 				FD6A39322C2AD33E00762359 /* Quick in Frameworks */,
+				5A4600000000000000000004 /* ZIPFoundation in Frameworks */,
 				FD6A393B2C2AD3A300762359 /* Nimble in Frameworks */,
 				FDEF30A62F2975BE0004C5BD /* TestUtilities.framework in Frameworks */,
 			);
@@ -4284,6 +4320,14 @@
 				3430FE171F7751D4000EC51B /* GiphyAPI.swift */,
 				34D1F04F1F7D45A60066283D /* GifPickerCell.swift */,
 				34BECE2F1F7ABCF800D7438D /* GifPickerLayout.swift */,
+				60319F89167169C85D7F353B /* LocalMediaLibrary.swift */,
+				5A4800000000000000000001 /* WhatsAppGuide.mp4 */,
+				5A4700000000000000000001 /* SharedExport.swift */,
+				FD7564D210A1F4716674CD11 /* LocalMediaGallery.swift */,
+				A762D2DCA98A427A158FD581 /* LocalMediaAttachment.swift */,
+				DCC92331339ECA47674AE6CD /* LocalMediaBatchReview.swift */,
+				925A3CC201902D6EC56DA20A /* LocalGIFConverter.swift */,
+				3D3013D41A5DB8FB94058461 /* LocalMediaImporter.swift */,
 				34BECE2D1F7ABCE000D7438D /* GifPickerViewController.swift */,
 			);
 			path = GIFs;
@@ -4598,6 +4642,7 @@
 				7BFD1A952747689000FB91B9 /* TurnServers */,
 				B8FF8E6025C10D8B004D1F22 /* Countries */,
 				34330A581E7875FB00DF2FB9 /* Fonts */,
+				AF11CC0F791E2B149BB12768 /* StickersIcon.icon */,
 				B66DBF4919D5BBC8006EA940 /* Images.xcassets */,
 				45CB2FA71CB7146C00E1B343 /* Launch Screen.storyboard */,
 				FDE125222A837E4E002DA685 /* MainAppContext.swift */,
@@ -5815,6 +5860,10 @@
 			children = (
 				FDA1B3022F0000020000AAAA /* MediaGalleryViewModelSpec.swift */,
 				6ABECB6C16AF21D15BF53D28 /* PhotoCollectionPickerViewModelSpec.swift */,
+				919A372D24E66DA80C5BEC75 /* LocalMediaLibrarySpec.swift */,
+				AED8200001F8AA8F0C2DD79A /* LocalMediaAttachmentSpec.swift */,
+				49B801C0B9646640CE19737B /* LocalGIFConverterSpec.swift */,
+				F520D3A179CBFB0ED4A598EF /* LocalMediaImporterSpec.swift */,
 				A7C3E1F02B9D4C6E8F1A2B31 /* PhotoCaptureOutputSpec.swift */,
 			);
 			path = Media;
@@ -6428,6 +6477,7 @@
 			);
 			name = SessionShareExtension;
 			packageProductDependencies = (
+				5A4700000000000000000007 /* ZIPFoundation */,
 				FD860CC82D6ED2ED00BBE29C /* DifferenceKit */,
 				FD5973072F74E3C100DB345A /* GRDB-dynamic */,
 			);
@@ -6637,6 +6687,7 @@
 				FD360E9F2ECAA96B0050CAF4 /* Punycode */,
 				FD360EA12ECAA9780050CAF4 /* SwiftProtobuf */,
 				FD360EA32ECAA97D0050CAF4 /* SDWebImageWebPCoder */,
+				5A4600000000000000000003 /* ZIPFoundation */,
 				FD360EA52ECAA98B0050CAF4 /* NVActivityIndicatorView */,
 				FD360EAA2ECAB0E70050CAF4 /* SDWebImage */,
 				FDFFD9162EEBC05C0084F85B /* DeviceKit */,
@@ -6664,6 +6715,7 @@
 			name = SessionTests;
 			packageProductDependencies = (
 				FD6A39312C2AD33E00762359 /* Quick */,
+				5A4600000000000000000005 /* ZIPFoundation */,
 				FD6A393A2C2AD3A300762359 /* Nimble */,
 				FD2DD58F2C6DD13C0073D9BE /* DifferenceKit */,
 				FD5973142F7608FE00DB345A /* GRDB-dynamic */,
@@ -6829,7 +6881,7 @@
 				TargetAttributes = {
 					453518671FC635DD00210559 = {
 						CreatedOnToolsVersion = 9.2;
-						DevelopmentTeam = SUQ8J2PCT7;
+
 						LastSwiftMigration = 1020;
 						ProvisioningStyle = Automatic;
 						SystemCapabilities = {
@@ -6849,40 +6901,40 @@
 					};
 					7BC01A3A241F40AB00BC7C55 = {
 						CreatedOnToolsVersion = 11.3.1;
-						DevelopmentTeam = SUQ8J2PCT7;
+
 						ProvisioningStyle = Automatic;
 					};
 					C331FF1A2558F9D300070591 = {
 						CreatedOnToolsVersion = 12.1;
-						DevelopmentTeam = SUQ8J2PCT7;
+
 						ProvisioningStyle = Automatic;
 					};
 					C33FD9AA255A548A00E217F9 = {
 						CreatedOnToolsVersion = 12.1;
-						DevelopmentTeam = SUQ8J2PCT7;
+
 						LastSwiftMigration = 1210;
 						ProvisioningStyle = Automatic;
 					};
 					C3C2A59E255385C100C340D1 = {
 						CreatedOnToolsVersion = 12.1;
-						DevelopmentTeam = SUQ8J2PCT7;
+
 						LastSwiftMigration = 1210;
 						ProvisioningStyle = Automatic;
 					};
 					C3C2A678255388CC00C340D1 = {
 						CreatedOnToolsVersion = 12.1;
-						DevelopmentTeam = SUQ8J2PCT7;
+
 						LastSwiftMigration = 1210;
 						ProvisioningStyle = Automatic;
 					};
 					C3C2A6EF25539DE700C340D1 = {
 						CreatedOnToolsVersion = 12.1;
-						DevelopmentTeam = SUQ8J2PCT7;
+
 						LastSwiftMigration = 1210;
 						ProvisioningStyle = Automatic;
 					};
 					D221A088169C9E5E00537ABF = {
-						DevelopmentTeam = SUQ8J2PCT7;
+
 						LastSwiftMigration = 1020;
 						ProvisioningStyle = Automatic;
 						SystemCapabilities = {
@@ -6902,7 +6954,7 @@
 								enabled = 1;
 							};
 							com.apple.Push = {
-								enabled = 1;
+								enabled = 0;
 							};
 							com.apple.VPNLite = {
 								enabled = 0;
@@ -6960,6 +7012,7 @@
 				946F5A712D5DA3AC00A5ADCE /* XCRemoteSwiftPackageReference "PunycodeSwift" */,
 				FD6673F42D7021E700041530 /* XCRemoteSwiftPackageReference "libsession-util-spm" */,
 				FDEFDC712E8B9F3300EBCD81 /* XCRemoteSwiftPackageReference "SDWebImageWebPCoder" */,
+				5A4600000000000000000001 /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
 				FD360EA72ECAB0D20050CAF4 /* XCRemoteSwiftPackageReference "SDWebImage" */,
 				FDFFD9152EEBC05C0084F85B /* XCRemoteSwiftPackageReference "DeviceKit" */,
 			);
@@ -7056,9 +7109,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				FDF0DF902F511134000D6041 /* service-nodes-cache.json in Resources */,
+				5A4800000000000000000002 /* WhatsAppGuide.mp4 in Resources */,
 				FD86FDA32BC5020600EC251B /* PrivacyInfo.xcprivacy in Resources */,
 				34CF078A203E6B78005C4D61 /* end_call_tone_cept.caf in Resources */,
 				C3CA3AA2255CDADA00F4C6D4 /* english.txt in Resources */,
+				AF11CC0F791E2B149BB12767 /* StickersIcon.icon in Resources */,
 				B66DBF4A19D5BBC8006EA940 /* Images.xcassets in Resources */,
 				34CF0788203E6B78005C4D61 /* ringback_tone_ansi.caf in Resources */,
 				7BFD1A972747689000FB91B9 /* Session-Turn-Server in Resources */,
@@ -7430,6 +7485,10 @@
 				FD3AABE928306BBD00E5099A /* ThreadPickerViewModel.swift in Sources */,
 				B817AD9A26436593009DF825 /* SimplifiedConversationCell.swift in Sources */,
 				C3ADC66126426688005F1414 /* ShareNavController.swift in Sources */,
+				5A4700000000000000000006 /* LocalGIFConverter.swift in Sources */,
+				5A4700000000000000000005 /* LocalMediaImporter.swift in Sources */,
+				5A4700000000000000000004 /* LocalMediaLibrary.swift in Sources */,
+				5A4700000000000000000003 /* SharedExport.swift in Sources */,
 				7BAF54D427ACCF01003D12F8 /* SAEScreenLockViewController.swift in Sources */,
 				B817AD9C26436F73009DF825 /* ThreadPickerVC.swift in Sources */,
 				FD78EA0A2DDFE45E00D55B50 /* Interaction+UI.swift in Sources */,
@@ -8368,6 +8427,13 @@
 				FDE71B0D2E793B250023F5F9 /* DeveloperSettingsProViewModel.swift in Sources */,
 				C328253025CA55370062D0A7 /* ContextMenuWindow.swift in Sources */,
 				9479981C2DD44ADC008F5CD5 /* ThreadNotificationSettingsViewModel.swift in Sources */,
+				2305BA2E0AD0CE52BC262376 /* LocalMediaLibrary.swift in Sources */,
+				5A4700000000000000000002 /* SharedExport.swift in Sources */,
+				BA3BD725599265BAA07411DC /* LocalMediaGallery.swift in Sources */,
+				1C57C4DB78D1B1C393F553E3 /* LocalMediaAttachment.swift in Sources */,
+				F30481EC4F1ED68B91593180 /* LocalMediaBatchReview.swift in Sources */,
+				93FC6BD669D86CF98496D6A1 /* LocalGIFConverter.swift in Sources */,
+				B95D21EAB35D714009DD02FB /* LocalMediaImporter.swift in Sources */,
 				34BECE2E1F7ABCE000D7438D /* GifPickerViewController.swift in Sources */,
 				FD5972F12F74E0F200DB345A /* SessionNetworkPageManager.swift in Sources */,
 				9422568C2C23F8C800C0FDBF /* DisplayNameScreen.swift in Sources */,
@@ -8441,6 +8507,10 @@
 				FD52CB5A2E12166F00A4DA70 /* OnboardingSpec.swift in Sources */,
 				FDA1B3012F0000010000AAAA /* MediaGalleryViewModelSpec.swift in Sources */,
 				E196D098452F6B9DDAD61C54 /* PhotoCollectionPickerViewModelSpec.swift in Sources */,
+				A18FD246F3ABBC8F5A5FE8AD /* LocalMediaLibrarySpec.swift in Sources */,
+				00B617F4B7AD1869FA2D83A7 /* LocalMediaAttachmentSpec.swift in Sources */,
+				EA14F3859E099BD89EC31772 /* LocalGIFConverterSpec.swift in Sources */,
+				E53F3309DF433723F6AB737C /* LocalMediaImporterSpec.swift in Sources */,
 				A7C3E1F02B9D4C6E8F1A2B30 /* PhotoCaptureOutputSpec.swift in Sources */,
 				FD71161728D00DA400B47552 /* ThreadSettingsViewModelSpec.swift in Sources */,
 				A1B2C3D40002E5F600A00002 /* VisibleMessageCellSpec.swift in Sources */,
@@ -8948,7 +9018,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
@@ -8969,7 +9039,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MTL_ENABLE_DEBUG_INFO = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.loki-project.loki-messenger.ShareExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.oliverosmosamuel.sessionstickers.ShareExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
@@ -9009,7 +9079,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
@@ -9036,7 +9106,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MTL_ENABLE_DEBUG_INFO = NO;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.loki-project.loki-messenger.ShareExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.oliverosmosamuel.sessionstickers.ShareExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -9064,7 +9134,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
@@ -9085,7 +9155,7 @@
 				);
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.loki-project.loki-messenger.NotificationServiceExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.oliverosmosamuel.sessionstickers.NotificationServiceExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
@@ -9128,7 +9198,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
@@ -9155,7 +9225,7 @@
 				);
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.loki-project.loki-messenger.NotificationServiceExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.oliverosmosamuel.sessionstickers.NotificationServiceExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -9184,7 +9254,7 @@
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
@@ -9250,7 +9320,7 @@
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
@@ -9308,7 +9378,7 @@
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
@@ -9381,7 +9451,7 @@
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
@@ -9446,7 +9516,7 @@
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
@@ -9512,7 +9582,7 @@
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
@@ -9570,7 +9640,7 @@
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
@@ -9635,7 +9705,7 @@
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
@@ -9693,7 +9763,7 @@
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
@@ -9759,7 +9829,7 @@
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
@@ -9967,7 +10037,7 @@
 		D221A0BD169C9E5F00537ABF /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = StickersIcon;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CLANG_ADDRESS_SANITIZER_CONTAINER_OVERFLOW = YES;
 				CLANG_ANALYZER_SECURITY_FLOATLOOPCOUNTER = YES;
@@ -9979,7 +10049,7 @@
 				CODE_SIGN_ENTITLEMENTS = Session/Meta/Signal.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
@@ -9998,7 +10068,7 @@
 				);
 				LLVM_LTO = NO;
 				OTHER_SWIFT_FLAGS = "$(inherited)";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.loki-project.loki-messenger";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.oliverosmosamuel.sessionstickers";
 				PRODUCT_NAME = Session;
 				PROVISIONING_PROFILE = "";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -10014,7 +10084,7 @@
 		D221A0BE169C9E5F00537ABF /* App_Store_Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = StickersIcon;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CLANG_ADDRESS_SANITIZER_CONTAINER_OVERFLOW = NO;
 				CLANG_ANALYZER_SECURITY_FLOATLOOPCOUNTER = YES;
@@ -10024,7 +10094,7 @@
 				CODE_SIGN_ENTITLEMENTS = Session/Meta/Signal.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
@@ -10042,7 +10112,7 @@
 					"@executable_path/Frameworks",
 				);
 				LLVM_LTO = NO;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.loki-project.loki-messenger";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.oliverosmosamuel.sessionstickers";
 				PRODUCT_NAME = Session;
 				PROVISIONING_PROFILE = "";
 				RUN_CLANG_STATIC_ANALYZER = YES;
@@ -10057,7 +10127,7 @@
 		FD2272502C32910F004D8A6C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				ENABLE_MODULE_VERIFIER = NO;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -10092,7 +10162,7 @@
 				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = "$(inherited)";
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				ENABLE_MODULE_VERIFIER = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
@@ -10182,7 +10252,7 @@
 				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = "$(inherited)";
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				ENABLE_MODULE_VERIFIER = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
@@ -10257,7 +10327,7 @@
 		FD860CBF2D6E981900BBE29C /* Debug_Compile_LibSession */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				GENERATE_INFOPLIST_FILE = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = io.oxen.SessionNetworkingKitTests;
 				PRODUCT_NAME = SessionNetworkingKitTests;
@@ -10503,7 +10573,7 @@
 				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = "$(inherited)";
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				ENABLE_MODULE_VERIFIER = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
@@ -10679,7 +10749,7 @@
 				CODE_SIGN_ENTITLEMENTS = Session/Meta/Signal.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
@@ -10698,7 +10768,7 @@
 				);
 				LLVM_LTO = NO;
 				OTHER_SWIFT_FLAGS = "$(inherited)";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.loki-project.loki-messenger";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.oliverosmosamuel.sessionstickers";
 				PRODUCT_NAME = Session;
 				PROVISIONING_PROFILE = "";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -10729,7 +10799,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
@@ -10750,7 +10820,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MTL_ENABLE_DEBUG_INFO = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.loki-project.loki-messenger.ShareExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.oliverosmosamuel.sessionstickers.ShareExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
@@ -10776,7 +10846,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
@@ -10797,7 +10867,7 @@
 				);
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.loki-project.loki-messenger.NotificationServiceExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.oliverosmosamuel.sessionstickers.NotificationServiceExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
@@ -10825,7 +10895,7 @@
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
@@ -10881,7 +10951,7 @@
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
@@ -10931,7 +11001,7 @@
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
@@ -10981,7 +11051,7 @@
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
@@ -11031,7 +11101,7 @@
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
@@ -11077,7 +11147,7 @@
 				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = "$(inherited)";
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				ENABLE_MODULE_VERIFIER = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
@@ -11110,7 +11180,7 @@
 				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = "$(inherited)";
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
@@ -11141,7 +11211,7 @@
 				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = "$(inherited)";
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
@@ -11250,7 +11320,7 @@
 				CODE_SIGN_ENTITLEMENTS = Session/Meta/Signal.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
@@ -11268,7 +11338,7 @@
 					"@executable_path/Frameworks",
 				);
 				LLVM_LTO = NO;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.loki-project.loki-messenger";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.oliverosmosamuel.sessionstickers";
 				PRODUCT_NAME = Session;
 				PROVISIONING_PROFILE = "";
 				RUN_CLANG_STATIC_ANALYZER = YES;
@@ -11312,7 +11382,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
@@ -11339,7 +11409,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MTL_ENABLE_DEBUG_INFO = NO;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.loki-project.loki-messenger.ShareExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.oliverosmosamuel.sessionstickers.ShareExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -11384,7 +11454,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
@@ -11411,7 +11481,7 @@
 				);
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.loki-project.loki-messenger.NotificationServiceExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.oliverosmosamuel.sessionstickers.NotificationServiceExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -11457,7 +11527,7 @@
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
@@ -11538,7 +11608,7 @@
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
@@ -11612,7 +11682,7 @@
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
@@ -11686,7 +11756,7 @@
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
@@ -11760,7 +11830,7 @@
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				DEFINES_MODULE = YES;
-				DEVELOPMENT_TEAM = SUQ8J2PCT7;
+
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
@@ -12613,6 +12683,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		5A4600000000000000000001 /* XCRemoteSwiftPackageReference "ZIPFoundation" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/weichsel/ZIPFoundation.git";
+			requirement = {
+				kind = exactVersion;
+				version = 0.9.21;
+			};
+		};
 		946F5A712D5DA3AC00A5ADCE /* XCRemoteSwiftPackageReference "PunycodeSwift" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/gumob/PunycodeSwift.git";
@@ -12736,6 +12814,21 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		5A4700000000000000000007 /* ZIPFoundation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A4600000000000000000001 /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
+			productName = ZIPFoundation;
+		};
+		5A4600000000000000000005 /* ZIPFoundation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A4600000000000000000001 /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
+			productName = ZIPFoundation;
+		};
+		5A4600000000000000000003 /* ZIPFoundation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A4600000000000000000001 /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
+			productName = ZIPFoundation;
+		};
 		940978602E655C2F00925B36 /* CocoaLumberjackSwift */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = FD6A38E72C2A630E00762359 /* XCRemoteSwiftPackageReference "CocoaLumberjack" */;

@@ -375,18 +375,36 @@ enum GiphyAPI {
     private static let kGiphyPageSize = 20
     
     // stringlint:ignore_contents
-    public static func trending() -> AnyPublisher<[GiphyImageInfo], Error> {
-        let urlString = "/v1/gifs/trending?api_key=\(kGiphyApiKey)&limit=\(kGiphyPageSize)"
-        
-        guard let url: URL = URL(string: "\(kGiphyBaseURL)\(urlString)") else {
+    static func endpoint(for kind: LocalMediaKind, query: String?) -> URL? {
+        let catalog = kind == .sticker ? "stickers" : "gifs"
+        let action = query == nil ? "trending" : "search"
+        var parts = URLComponents(string: kGiphyBaseURL)
+        parts?.path = "/v1/\(catalog)/\(action)"
+        var items = [
+            URLQueryItem(name: "api_key", value: kGiphyApiKey),
+            URLQueryItem(name: "limit", value: String(kGiphyPageSize))
+        ]
+        if let query {
+            items.append(URLQueryItem(name: "offset", value: "0"))
+            items.append(URLQueryItem(name: "q", value: query))
+        }
+        parts?.queryItems = items
+        if let encoded = parts?.percentEncodedQuery {
+            parts?.percentEncodedQuery = encoded.replacingOccurrences(of: "+", with: "%2B")
+        }
+        return parts?.url
+    }
+
+    public static func trending(kind: LocalMediaKind) -> AnyPublisher<[GiphyImageInfo], Error> {
+        guard let url = endpoint(for: kind, query: nil) else {
             return Fail(error: NetworkError.invalidURL)
                 .eraseToAnyPublisher()
         }
         
         return urlSession
             .dataTaskPublisher(for: url)
-            .mapError { urlError in
-                Log.verbose(.giphy, "Search request failed: \(urlError)")
+            .mapError { _ in
+                Log.verbose(.giphy, "Search request failed")
                 
                 // URLError codes are negative values
                 return NetworkError.unknown
@@ -405,21 +423,8 @@ enum GiphyAPI {
     }
 
     // stringlint:ignore_contents
-    public static func search(query: String) -> AnyPublisher<[GiphyImageInfo], Error> {
-        let kGiphyPageOffset = 0
-        
-        guard
-            let queryEncoded = query.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
-            let url: URL = URL(
-                string: [
-                    kGiphyBaseURL,
-                    "/v1/gifs/search?api_key=\(kGiphyApiKey)",
-                    "&offset=\(kGiphyPageOffset)",
-                    "&limit=\(kGiphyPageSize)",
-                    "&q=\(queryEncoded)"
-                ].joined()
-            )
-        else {
+    public static func search(query: String, kind: LocalMediaKind) -> AnyPublisher<[GiphyImageInfo], Error> {
+        guard let url = endpoint(for: kind, query: query) else {
             return Fail(error: NetworkError.invalidURL)
                 .eraseToAnyPublisher()
         }
@@ -427,15 +432,15 @@ enum GiphyAPI {
         var request: URLRequest = URLRequest(url: url)
         
         guard ContentProxy.configureProxiedRequest(request: &request) else {
-            Log.error(.giphy, "Could not configure query: \(query).")
+            Log.error(.giphy, "Could not configure Giphy search.")
             return Fail(error: NetworkError.invalidRequest)
                 .eraseToAnyPublisher()
         }
         
         return urlSession
             .dataTaskPublisher(for: request)
-            .mapError { urlError in
-                Log.error(.giphy, "Search request failed: \(urlError)")
+            .mapError { _ in
+                Log.error(.giphy, "Search request failed")
                 
                 // URLError codes are negative values
                 return NetworkError.unknown

@@ -331,7 +331,29 @@ extension ConversationVC:
 
     // MARK: - Attachment Buttons
 
-    func handleGIFButtonTapped() {
+    func showLocalMedia() {
+        guard viewModel.state.threadInfo.canUpload, !showBlockedModalIfNeeded() else { return }
+        let picker = LocalMediaGallery(onSearch: { [weak self] gallery, kind in
+            self?.searchGiphy(kind, from: gallery)
+        }) { [weak self] item in
+            guard let self, self.viewModel.state.threadInfo.canUpload else { return }
+            let dependencies = self.viewModel.dependencies
+            Task { [weak self] in
+                do {
+                    let pending = try await item.pendingAttachment(using: dependencies)
+                    guard let self, self.viewModel.state.threadInfo.canUpload,
+                          self.viewIfLoaded?.window != nil, self.presentedViewController == nil else { return }
+                    self.showAttachmentApprovalDialog(for: [pending])
+                } catch {
+                    self?.viewModel.showToast(text: "attachmentsErrorLoad".localized())
+                }
+            }
+        }
+        present(UINavigationController(rootViewController: picker), animated: true)
+    }
+
+    private func searchGiphy(_ kind: LocalMediaKind, from gallery: LocalMediaGallery) {
+        guard gallery.viewIfLoaded?.window != nil, viewModel.state.threadInfo.canUpload else { return }
         guard viewModel.dependencies.mutate(cache: .libSession, { $0.get(.isGiphyEnabled) }) else {
             let modal: ConfirmationModal = ConfirmationModal(
                 info: ConfirmationModal.Info(
@@ -341,23 +363,23 @@ extension ConversationVC:
                             .localized()
                     ),
                     confirmTitle: "theContinue".localized()
-                ) { [weak self, dependencies = viewModel.dependencies] _ in
+                ) { [weak self, weak gallery, dependencies = viewModel.dependencies] _ in
                     dependencies.setAsync(.isGiphyEnabled, true) {
-                        self?.handleGIFButtonTapped()
+                        if let gallery { self?.searchGiphy(kind, from: gallery) }
                     }
                 }
             )
             
-            present(modal, animated: true, completion: nil)
+            gallery.present(modal, animated: true, completion: nil)
             return
         }
         
-        let gifVC = GifPickerViewController(using: viewModel.dependencies)
+        let gifVC = GifPickerViewController(kind: kind, using: viewModel.dependencies)
         gifVC.delegate = self
         
         let navController = StyledNavigationController(rootViewController: gifVC)
         navController.modalPresentationStyle = .fullScreen
-        present(navController, animated: true) { }
+        gallery.present(navController, animated: true) { }
     }
 
     func handleDocumentButtonTapped() {
@@ -538,7 +560,12 @@ extension ConversationVC:
     // MARK: - GifPickerViewControllerDelegate
     
     func gifPickerDidSelect(attachment: PendingAttachment) {
-        showAttachmentApprovalDialog(for: [ attachment ])
+        guard let navigation = presentedViewController as? UINavigationController,
+              navigation.topViewController is LocalMediaGallery else { return }
+        navigation.dismiss(animated: true) { [weak self] in
+            guard let self, self.viewModel.state.threadInfo.canUpload, !self.showBlockedModalIfNeeded() else { return }
+            self.showAttachmentApprovalDialog(for: [attachment])
+        }
     }
     
     func showAttachmentApprovalDialog(for attachments: [PendingAttachment]) {

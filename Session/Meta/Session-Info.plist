@@ -4,12 +4,12 @@
 <dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>com.loki-project.loki-messenger.background-fetch</string>
+		<string>io.github.oliverosmosamuel.sessionstickers.background-fetch</string>
 	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>$(PRODUCT_NAME)</string>
+	<string>Session Stickers</string>
 	<key>CFBundleExecutable</key>
 	<string>${EXECUTABLE_NAME}</string>
 	<key>CFBundleGetInfoString</key>
@@ -37,7 +37,7 @@
 			<string>org.whispersystems.signal</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>sgnl</string>
+				<string>sessionstickers-legacy</string>
 			</array>
 		</dict>
 		<dict>
@@ -47,7 +47,7 @@
 			<string>org.getsession</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>sessionmessenger</string>
+				<string>sessionstickers</string>
 			</array>
 		</dict>
 	</array>

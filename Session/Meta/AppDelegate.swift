@@ -21,7 +21,7 @@ private extension Log.Category {
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
-    private static let backgroundFetchId: String = "com.loki-project.loki-messenger.background-fetch" // stringlint:ignore
+    private static let backgroundFetchId: String = "io.github.oliverosmosamuel.sessionstickers.background-fetch" // stringlint:ignore
     fileprivate static let maxRootViewControllerInitialQueryDuration: Int = 10
 
     /// Kept well inside the time the OS allows a `BGAppRefreshTask`, so a fetch which can't get started still leaves enough of its
@@ -68,6 +68,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         MainThreadUITripwire.install()
 #endif
         
+        // Migrate older fork installs that still offered the unsupported fast mode.
+        if dependencies[defaults: .standard, key: .isUsingFullAPNs] {
+            dependencies[defaults: .standard, key: .isUsingFullAPNs] = false
+        }
+        LocalMediaClip.clearStaging()
+
         /// These should be the first things we do (the startup process can fail without them)
         dependencies.set(
             singleton: .appContext,
@@ -184,7 +190,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
     // MARK: - Background Fetching
     
     /// To simulate a background refresh during development, pause the app in the debugger and run:
-    /// `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.loki-project.loki-messenger.background-fetch"]`
+    /// `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"io.github.oliverosmosamuel.sessionstickers.background-fetch"]`
     ///
     /// **Note:** The new `BGAppRefreshTask` API doesn't work on the simulator so can only be tested on a real device
     private func scheduleBackgroundRefresh() {
@@ -617,6 +623,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         
         Log.warn(.cat, "Exiting because we are in the background and the database password is not accessible.")
         
+        guard ForkAlerts.enabled(using: dependencies) else { Log.flushAndTerminate() }
         let notificationContent: UNMutableNotificationContent = UNMutableNotificationContent()
         notificationContent.body = "notificationsIosRestart"
             .put(key: "device", value: UIDevice.current.localizedModel)
@@ -651,6 +658,16 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
             guard await dependencies[singleton: .onboarding].state.first() == .completed else { return }
             
             self?.scheduleBackgroundRefresh()
+            if ForkAlerts.enabled(using: dependencies) {
+                Task { @MainActor in
+                    let settings = await UNUserNotificationCenter.current().notificationSettings()
+                    if settings.authorizationStatus == .notDetermined && dependencies.isMainAppActive {
+                        await dependencies[singleton: .notificationsManager].registerSystemNotificationSettings()
+                    } else {
+                        UNUserNotificationCenter.current().setNotificationCategories(UserNotificationConfig.allNotificationCategories)
+                    }
+                }
+            }
             
             /// Kick off polling and fetch the Session Network info in the background
             Task.detached { await self?.startPollersIfNeeded() }
@@ -728,6 +745,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
     ///
     /// This decision should be based on whether the information in the notification is otherwise visible to the user.
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        guard ForkAlerts.enabled(using: dependencies) else {
+            completionHandler([])
+            return
+        }
         if notification.request.content.userInfo["remote"] != nil {
             /// Only suppress if we're genuinely active, not mid-transition
             guard dependencies.isMainAppActive else {
@@ -754,6 +775,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
     /// the notification or choosing a UNNotificationAction. The delegate must be set before the application returns from
     /// application:didFinishLaunchingWithOptions:.
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
+        guard response.notification.request.identifier != ForkAlerts.testIdentifier else {
+            completionHandler()
+            return
+        }
         dependencies[singleton: .appReadiness].runNowOrWhenAppDidBecomeReady { [dependencies] in
             /// Give the app 3 seconds to load notification messages into the database before trying to handle the notification response
             Task(priority: .userInitiated) {
@@ -831,7 +856,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         }
 
         await MainActor.run {
-            UIApplication.shared.applicationIconBadgeNumber = unreadCount
+            UIApplication.shared.applicationIconBadgeNumber = ForkAlerts.badge(unreadCount, using: dependencies)
         }
     }
     

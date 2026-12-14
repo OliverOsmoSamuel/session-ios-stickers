@@ -10,6 +10,60 @@ import SessionMessagingKit
 import SignalUtilitiesKit
 import SessionUtilitiesKit
 
+// This preference belongs to this installation, never to a conversation or synced profile.
+extension UserDefaults.BoolKey {
+    static let forkNotificationsMuted: UserDefaults.BoolKey = "forkNotificationsMuted"
+}
+
+enum ForkAlerts {
+    static let testIdentifier = "fork-local-test"
+
+    static func enabled(using dependencies: Dependencies) -> Bool {
+        !dependencies[defaults: .standard, key: .forkNotificationsMuted]
+    }
+
+    static func badge(_ count: Int, using dependencies: Dependencies) -> Int {
+        enabled(using: dependencies) ? count : 0
+    }
+
+    static func save(enabled: Bool, using dependencies: Dependencies) {
+        dependencies[defaults: .standard, key: .forkNotificationsMuted] = !enabled
+    }
+
+    @MainActor
+    static func setEnabled(_ enabled: Bool, using dependencies: Dependencies) async {
+        save(enabled: enabled, using: dependencies)
+        if enabled {
+            await dependencies[singleton: .notificationsManager].registerSystemNotificationSettings()
+            await AppDelegate.updateUnreadBadgeCount(using: dependencies)
+        } else {
+            dependencies[singleton: .notificationsManager].clearAllNotifications()
+            UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+            UIApplication.shared.applicationIconBadgeNumber = 0
+        }
+    }
+
+    @MainActor
+    static func sendTest(using dependencies: Dependencies) async {
+        guard enabled(using: dependencies) else { return }
+        let center = UNUserNotificationCenter.current()
+        await dependencies[singleton: .notificationsManager].registerSystemNotificationSettings()
+        let settings = await center.notificationSettings()
+        guard enabled(using: dependencies) else { return }
+        guard settings.authorizationStatus != .denied else {
+            UIApplication.shared.openSystemSettings()
+            return
+        }
+        let content = UNMutableNotificationContent()
+        content.title = "Session Stickers"
+        content.body = "Local notifications are working on this iPhone."
+        content.sound = .default
+        let request = UNNotificationRequest(identifier: testIdentifier, content: content, trigger: nil)
+        do { try await center.add(request) }
+        catch { Log.warn("Unable to schedule the local notification test.") }
+    }
+}
+
 // MARK: - NotificationPresenter
 
 public class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate, NotificationsManagerType {
@@ -94,6 +148,7 @@ public class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate, 
     }
     
     public func registerSystemNotificationSettings() async {
+        guard ForkAlerts.enabled(using: dependencies) else { return }
         await withCheckedContinuation { continuation in
             UNUserNotificationCenter.current().requestAuthorization(options: [.badge, .sound, .alert]) { (granted, error) in
                 UNUserNotificationCenter.current().setNotificationCategories(UserNotificationConfig.allNotificationCategories)
@@ -333,6 +388,7 @@ public class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate, 
         notificationSettings: Preferences.NotificationSettings,
         extensionBaseUnreadCount: Int?
     ) {
+        guard ForkAlerts.enabled(using: dependencies) else { return }
         var trigger: UNNotificationTrigger? = content.delay.map { delayInterval in
             UNTimeIntervalNotificationTrigger(
                 timeInterval: delayInterval,
@@ -401,7 +457,15 @@ public class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate, 
             cancelNotifications(identifiers: [content.identifier])
         }
         
-        UNUserNotificationCenter.current().add(request)
+        guard ForkAlerts.enabled(using: dependencies) else { return }
+        UNUserNotificationCenter.current().add(request) { [dependencies] _ in
+            // The user may have muted the app while the request was in flight.
+            if !ForkAlerts.enabled(using: dependencies) {
+                let center = UNUserNotificationCenter.current()
+                center.removePendingNotificationRequests(withIdentifiers: [request.identifier])
+                center.removeDeliveredNotifications(withIdentifiers: [request.identifier])
+            }
+        }
         _notifications.performUpdate { $0.setting(content.identifier, request) }
     }
     

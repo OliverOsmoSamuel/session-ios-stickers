@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>SessionShareExtension</string>
+	<string>Session Stickers</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -37,6 +37,15 @@
                 || ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.url"
                 ).@count &gt;= 1
                 ).@count == 1
+                OR SUBQUERY (
+                extensionItems,
+                $zipItem,
+                SUBQUERY (
+                $zipItem.attachments,
+                $zipFile,
+                ANY $zipFile.registeredTypeIdentifiers UTI-CONFORMS-TO "com.pkware.zip-archive"
+                ).@count &gt;= 1
+                ).@count &gt;= 1
             </string>
 		</dict>
 		<key>NSExtensionMainStoryboard</key>
