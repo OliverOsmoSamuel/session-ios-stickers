@@ -12,7 +12,7 @@ import UniformTypeIdentifiers
 class LocalMediaAttachmentSpec: AsyncSpec {
     override class func spec() {
         it("prepares independent repeat sends and round trips through Session attachment crypto") {
-            let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
             defer { try? FileManager.default.removeItem(at: root) }
             let library = LocalMediaLibrary(root: root)
             let bytes = Data(base64Encoded: "UklGRh4AAABXRUJQVlA4TBEAAAAvAUAAEA8Q8x/zH4wJiOh/BAA=")!

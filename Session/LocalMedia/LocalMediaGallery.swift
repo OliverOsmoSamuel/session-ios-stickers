@@ -152,14 +152,30 @@ final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
 
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         guard !urls.isEmpty, !isImporting else { return }
+        // A small local image can finish decoding before Files has dismissed.
+        // Present the review only after UIKit returns the gallery to the screen.
+        if controller.isBeingDismissed, let transition = controller.transitionCoordinator,
+           transition.animate(alongsideTransition: nil, completion: { [weak self] context in
+               if !context.isCancelled { self?.beginImport(urls) }
+           }) { return }
+        if controller.presentingViewController != nil, !controller.isBeingDismissed {
+            controller.dismiss(animated: true) { [weak self] in self?.beginImport(urls) }
+        } else {
+            beginImport(urls)
+        }
+    }
+
+    private func beginImport(_ urls: [URL]) {
+        guard !isImporting else { return }
         isImporting = true
         refresh()
         intake = Task { [weak self] in
             do {
                 let batch = try await LocalMediaImporter.load(urls)
-                guard let self, !Task.isCancelled, self.viewIfLoaded?.window != nil else { return }
+                guard let self, !Task.isCancelled else { return }
                 self.isImporting = false
                 self.refresh()
+                guard self.viewIfLoaded?.window != nil else { return }
                 if batch.candidates.count == 1, let item = batch.candidates.first, !item.isClip,
                    batch.skipped.isEmpty, urls.count == 1, urls[0].pathExtension.lowercased() != "zip" {
                     let preview = LocalMediaImportPreview(data: item.data, kind: item.kind) { [weak self] in
