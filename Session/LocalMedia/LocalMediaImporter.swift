@@ -55,7 +55,7 @@ enum LocalMediaImporter {
                     state.skip("Candidate limit")
                     continue
                 }
-                guard state.outputBytes < maximumOutputBytes else {
+                guard state.outputBytes < state.byteLimit else {
                     state.skip("Read limit")
                     continue
                 }
@@ -90,7 +90,18 @@ enum LocalMediaImporter {
         return try await withTaskCancellationHandler(operation: { try await task.value }, onCancel: { task.cancel() })
     }
 
+    // NSItemProvider owns the temporary file only until its callback returns.
+    // Inspect it synchronously and keep only bounded, validated media in memory.
+    static func readSharedArchive(_ url: URL) throws -> LocalMediaBatch {
+        var state = State()
+        state.byteLimit = 20 * 1_024 * 1_024
+        guard url.isFileURL else { throw ImportError.invalidArchive }
+        try read(url, requireArchive: true, state: &state)
+        return state.batch
+    }
+
     private struct State {
+        var byteLimit = maximumOutputBytes
         var batch: LocalMediaBatch = LocalMediaBatch(candidates: [], skipped: [:])
         var outputBytes: Int = 0
         var archiveBytes: Int = 0
@@ -146,7 +157,7 @@ enum LocalMediaImporter {
             let name = ExportName(child.lastPathComponent)
             guard name.eligible || name.ext == "zip" else { state.skip("Unrelated file"); continue }
             guard state.batch.candidates.count < maximumCandidates else { state.skip("Candidate limit"); continue }
-            guard state.outputBytes < maximumOutputBytes else { state.skip("Read limit"); continue }
+            guard state.outputBytes < state.byteLimit else { state.skip("Read limit"); continue }
             do { try read(child, exportName: name, state: &state) }
             catch is CancellationError { throw CancellationError() }
             catch let limit as ImportError { throw limit }
@@ -155,7 +166,7 @@ enum LocalMediaImporter {
         if incomplete { state.skip("Unreadable folder") }
     }
 
-    private static func read(_ url: URL, exportName: ExportName? = nil, state: inout State) throws {
+    private static func read(_ url: URL, exportName: ExportName? = nil, requireArchive: Bool = false, state: inout State) throws {
         let values: URLResourceValues = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey])
         guard values.isRegularFile == true, values.isSymbolicLink != true, let size = values.fileSize else {
             state.skip("Unsupported file")
@@ -165,7 +176,7 @@ enum LocalMediaImporter {
         defer { try? handle.close() }
         let prefix: Data = try handle.read(upToCount: 4) ?? Data()
         try handle.seek(toOffset: 0)
-        if url.pathExtension.lowercased() == "zip" || (exportName == nil && prefix.starts(with: [0x50, 0x4b])) {
+        if requireArchive || url.pathExtension.lowercased() == "zip" || (exportName == nil && prefix.starts(with: [0x50, 0x4b])) {
             guard size <= maximumArchiveBytes - state.archiveBytes else { throw ImportError.archiveLimit }
             state.archiveBytes += size
             let count: Int = try preflight(handle, size: size)
@@ -199,7 +210,7 @@ enum LocalMediaImporter {
                     state.skip("Media size limit")
                     continue
                 }
-                guard entry.uncompressedSize <= maximumOutputBytes - state.outputBytes else {
+                guard entry.uncompressedSize <= state.byteLimit - state.outputBytes else {
                     state.skip("Read limit")
                     continue
                 }
@@ -207,7 +218,7 @@ enum LocalMediaImporter {
                 do {
                     let checksum = try archive.extract(entry, bufferSize: chunkSize, skipCRC32: false) { chunk in
                         try Task.checkCancellation()
-                        guard chunk.count <= maximumOutputBytes - state.outputBytes else { throw ImportError.outputLimit }
+                        guard chunk.count <= state.byteLimit - state.outputBytes else { throw ImportError.outputLimit }
                         state.outputBytes += chunk.count
                         guard chunk.count <= maximumCandidateBytes - data.count else { throw ImportError.mediaLimit }
                         data.append(chunk)
@@ -242,11 +253,11 @@ enum LocalMediaImporter {
         }
         else {
             guard size <= maximumCandidateBytes else { state.skip("Media size limit"); return }
-            guard size <= maximumOutputBytes - state.outputBytes else { state.skip("Read limit"); return }
+            guard size <= state.byteLimit - state.outputBytes else { state.skip("Read limit"); return }
             var data: Data = Data()
             while let chunk = try handle.read(upToCount: chunkSize), !chunk.isEmpty {
                 try Task.checkCancellation()
-                guard chunk.count <= maximumOutputBytes - state.outputBytes else { state.skip("Read limit"); return }
+                guard chunk.count <= state.byteLimit - state.outputBytes else { state.skip("Read limit"); return }
                 state.outputBytes += chunk.count
                 guard chunk.count <= maximumCandidateBytes - data.count else { state.skip("Media size limit"); return }
                 data.append(chunk)

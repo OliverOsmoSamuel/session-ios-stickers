@@ -18,12 +18,23 @@ struct LocalMediaItem: Identifiable, Sendable, Equatable {
 
 /// Stores only validated media bytes. Names and metadata from the Files provider never enter this library.
 actor LocalMediaLibrary {
+    // Only the share extension writes here. Existing private imports stay in Application Support.
+    static var groupDirectory: URL? {
+        guard let group = Bundle.main.object(forInfoDictionaryKey: "AppGroupsId") as? String,
+              !group.isEmpty else { return nil }
+        return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?
+            .appendingPathComponent("SharedReactions", isDirectory: true)
+    }
+
     static let shared: LocalMediaLibrary = LocalMediaLibrary(
         root: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("LocalMedia", isDirectory: true)
+            .appendingPathComponent("LocalMedia", isDirectory: true),
+        sharedRoot: groupDirectory
     )
 
     private let root: URL
+    private let sharedRoot: URL?
+    private var directories: [URL] { [root, sharedRoot].compactMap { $0 } }
     private static let maximumBytes: Int = 10_000_000
     private static let maximumDimension: Int = 2_048
     private static let maximumFrames: Int = 180
@@ -49,11 +60,17 @@ actor LocalMediaLibrary {
         }
     }
 
-    init(root: URL) {
+    init(root: URL, sharedRoot: URL? = nil) {
+        self.sharedRoot = sharedRoot?.standardizedFileURL
         self.root = root.standardizedFileURL
     }
 
     func items() throws -> [LocalMediaItem] {
+        var seen = Set<String>()
+        return try directories.flatMap { try items(in: $0) }.filter { seen.insert($0.id).inserted }
+    }
+
+    private func items(in root: URL) throws -> [LocalMediaItem] {
         guard FileManager.default.fileExists(atPath: root.path) else { return [] }
         let urls: [URL] = try FileManager.default.contentsOfDirectory(
             at: root,
@@ -80,7 +97,9 @@ actor LocalMediaLibrary {
         let info = try Self.inspect(data)
         let identifier: String = Self.identifier(data)
         let destination: URL = root.appendingPathComponent("\(identifier).\(info.fileExtension)")
-        if FileManager.default.fileExists(atPath: destination.path) { return nil }
+        if directories.contains(where: {
+            FileManager.default.fileExists(atPath: $0.appendingPathComponent(destination.lastPathComponent).path)
+        }) { return nil }
         try prepareDirectory()
         do {
             try data.write(to: destination, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
@@ -100,18 +119,22 @@ actor LocalMediaLibrary {
         guard
             item.id.count == 64,
             item.id.allSatisfy({ $0.isHexDigit && !$0.isUppercase }),
-            item.url.deletingLastPathComponent().standardizedFileURL == root,
+            directories.contains(item.url.deletingLastPathComponent().standardizedFileURL),
             item.url.deletingPathExtension().lastPathComponent == item.id,
             ["png", "webp", "gif"].contains(item.url.pathExtension)
         else { throw ValidationError.invalidItem }
-        if FileManager.default.fileExists(atPath: item.url.path) {
-            try FileManager.default.removeItem(at: item.url)
+        // A reaction may have been imported independently through both entry points.
+        for directory in directories {
+            let target = directory.appendingPathComponent(item.url.lastPathComponent)
+            if FileManager.default.fileExists(atPath: target.path) {
+                try FileManager.default.removeItem(at: target)
+            }
         }
     }
 
     func reset() throws {
-        if FileManager.default.fileExists(atPath: root.path) {
-            try FileManager.default.removeItem(at: root)
+        for directory in directories where FileManager.default.fileExists(atPath: directory.path) {
+            try FileManager.default.removeItem(at: directory)
         }
     }
 
@@ -135,7 +158,7 @@ actor LocalMediaLibrary {
         try directory.setResourceValues(values)
     }
 
-    private nonisolated static func identifier(_ data: Data) -> String {
+    nonisolated static func identifier(_ data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 

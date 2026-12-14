@@ -40,3 +40,10 @@ If provisioning blocks installation, deliver the tested simulator flow, unsigned
 ## References
 
 [Upstream build guidance](https://github.com/session-foundation/session-ios/blob/55ff78ff67d52fefe2751abec5e288d7f65e463d/BUILDING.md) · [Ad Hoc requirements](https://developer.apple.com/help/account/provisioning-profiles/create-an-ad-hoc-provisioning-profile/) · [Swift CodeQL build modes](https://docs.github.com/en/code-security/reference/code-scanning/codeql/build-options-for-compiled-languages) · [Compiler support](https://codeql.github.com/docs/codeql-overview/supported-languages-and-frameworks/) · [Public runner billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+
+## Guided import follow-up
+
+1. Test the WhatsApp guide and saved-export fallback. Keep Files review available.
+2. Route ZIP providers after screen unlock and before creating any message attachments. Read the temporary representation within its callback. Reuse bounded ZIP and image validation, then offer Add or Cancel.
+3. Save only confirmed reactions in the existing fork App Group. Merge the gallery with existing local items, remove duplicates and honor deletion and reset.
+4. Verify the provider, gallery and cancellation with synthetic exports, build both targets and install the development update. Verify the real WhatsApp handoff separately on a phone.

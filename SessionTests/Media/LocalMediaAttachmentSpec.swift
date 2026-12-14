@@ -27,7 +27,7 @@ class LocalMediaAttachmentSpec: AsyncSpec {
             }
         }
 
-        it("opens WhatsApp import directly and automatically saves only supported media") {
+        it("opens the WhatsApp guide and accepts a saved export through its fallback") {
             try await testWhatsAppMenu()
         }
 
@@ -104,8 +104,23 @@ class LocalMediaAttachmentSpec: AsyncSpec {
         let whatsapp = UIButton(type: .system, primaryAction: action)
         whatsapp.sendActions(for: .primaryActionTriggered)
         for _ in 0..<100 where gallery.presentedViewController == nil { try await Task.sleep(nanoseconds: 50_000_000) }
+        guard let guide = gallery.presentedViewController as? WhatsAppImportGuide else {
+            return fail("WhatsApp must show the guided transfer first")
+        }
+        guide.loadViewIfNeeded()
+        expect(guide.openButton.currentTitle).to(equal("Open WhatsApp"))
+        for _ in 0..<100 where guide.isBeingPresented { try await Task.sleep(nanoseconds: 50_000_000) }
+        var requested: URL?
+        guide.launch = { url, completion in requested = url; completion(false) }
+        guide.openButton.sendActions(for: .touchUpInside)
+        expect(requested?.absoluteString).to(equal("whatsapp://"))
+        expect(guide.openButton.isEnabled).to(beTrue())
+        guide.savedButton.sendActions(for: .touchUpInside)
+        for _ in 0..<120 where !(gallery.presentedViewController is UIDocumentPickerViewController) {
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
         guard let picker = gallery.presentedViewController as? UIDocumentPickerViewController else {
-            return fail("WhatsApp must open the system picker immediately")
+            return fail("Expected a picker for a saved export")
         }
         expect(picker.allowsMultipleSelection).to(beTrue())
         for _ in 0..<100 where picker.isBeingPresented { try await Task.sleep(nanoseconds: 50_000_000) }

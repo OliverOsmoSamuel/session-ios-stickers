@@ -7,6 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5A4700000000000000000008 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 5A4700000000000000000007 /* ZIPFoundation */; };
+		5A4700000000000000000006 /* LocalGIFConverter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 925A3CC201902D6EC56DA20A /* LocalGIFConverter.swift */; };
+		5A4700000000000000000005 /* LocalMediaImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D3013D41A5DB8FB94058461 /* LocalMediaImporter.swift */; };
+		5A4700000000000000000004 /* LocalMediaLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60319F89167169C85D7F353B /* LocalMediaLibrary.swift */; };
+		5A4700000000000000000003 /* SharedExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4700000000000000000001 /* SharedExport.swift */; };
+		5A4700000000000000000002 /* SharedExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4700000000000000000001 /* SharedExport.swift */; };
 		5A4600000000000000000004 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 5A4600000000000000000005 /* ZIPFoundation */; };
 		5A4600000000000000000002 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 5A4600000000000000000003 /* ZIPFoundation */; };
 		3430FE181F7751D4000EC51B /* GiphyAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3430FE171F7751D4000EC51B /* GiphyAPI.swift */; };
@@ -1829,6 +1835,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		5A4700000000000000000001 /* SharedExport.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Session/LocalMedia/SharedExport.swift; sourceTree = SOURCE_ROOT; };
 		25F58B94BEC98FEA256CE42F /* GetProStatusResponse.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GetProStatusResponse.swift; sourceTree = "<group>"; };
 		3430FE171F7751D4000EC51B /* GiphyAPI.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GiphyAPI.swift; sourceTree = "<group>"; };
 		34661FB720C1C0D60056EDD6 /* message_sent.aiff */ = {isa = PBXFileReference; lastKnownFileType = audio.aiff; name = message_sent.aiff; path = Session/Meta/AudioFiles/message_sent.aiff; sourceTree = SOURCE_ROOT; };
@@ -3104,6 +3111,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5A4700000000000000000008 /* ZIPFoundation in Frameworks */,
 				FD860CC92D6ED2ED00BBE29C /* DifferenceKit in Frameworks */,
 				C32824D325C9F9790062D0A7 /* SessionNetworkingKit.framework in Frameworks */,
 				FD5973082F74E3C100DB345A /* GRDB-dynamic in Frameworks */,
@@ -4311,6 +4319,7 @@
 				34D1F04F1F7D45A60066283D /* GifPickerCell.swift */,
 				34BECE2F1F7ABCF800D7438D /* GifPickerLayout.swift */,
 				60319F89167169C85D7F353B /* LocalMediaLibrary.swift */,
+				5A4700000000000000000001 /* SharedExport.swift */,
 				FD7564D210A1F4716674CD11 /* LocalMediaGallery.swift */,
 				A762D2DCA98A427A158FD581 /* LocalMediaAttachment.swift */,
 				DCC92331339ECA47674AE6CD /* LocalMediaBatchReview.swift */,
@@ -6465,6 +6474,7 @@
 			);
 			name = SessionShareExtension;
 			packageProductDependencies = (
+				5A4700000000000000000007 /* ZIPFoundation */,
 				FD860CC82D6ED2ED00BBE29C /* DifferenceKit */,
 				FD5973072F74E3C100DB345A /* GRDB-dynamic */,
 			);
@@ -7471,6 +7481,10 @@
 				FD3AABE928306BBD00E5099A /* ThreadPickerViewModel.swift in Sources */,
 				B817AD9A26436593009DF825 /* SimplifiedConversationCell.swift in Sources */,
 				C3ADC66126426688005F1414 /* ShareNavController.swift in Sources */,
+				5A4700000000000000000006 /* LocalGIFConverter.swift in Sources */,
+				5A4700000000000000000005 /* LocalMediaImporter.swift in Sources */,
+				5A4700000000000000000004 /* LocalMediaLibrary.swift in Sources */,
+				5A4700000000000000000003 /* SharedExport.swift in Sources */,
 				7BAF54D427ACCF01003D12F8 /* SAEScreenLockViewController.swift in Sources */,
 				B817AD9C26436F73009DF825 /* ThreadPickerVC.swift in Sources */,
 				FD78EA0A2DDFE45E00D55B50 /* Interaction+UI.swift in Sources */,
@@ -8410,6 +8424,7 @@
 				C328253025CA55370062D0A7 /* ContextMenuWindow.swift in Sources */,
 				9479981C2DD44ADC008F5CD5 /* ThreadNotificationSettingsViewModel.swift in Sources */,
 				2305BA2E0AD0CE52BC262376 /* LocalMediaLibrary.swift in Sources */,
+				5A4700000000000000000002 /* SharedExport.swift in Sources */,
 				BA3BD725599265BAA07411DC /* LocalMediaGallery.swift in Sources */,
 				1C57C4DB78D1B1C393F553E3 /* LocalMediaAttachment.swift in Sources */,
 				F30481EC4F1ED68B91593180 /* LocalMediaBatchReview.swift in Sources */,
@@ -12795,6 +12810,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		5A4700000000000000000007 /* ZIPFoundation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A4600000000000000000001 /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
+			productName = ZIPFoundation;
+		};
 		5A4600000000000000000005 /* ZIPFoundation */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 5A4600000000000000000001 /* XCRemoteSwiftPackageReference "ZIPFoundation" */;

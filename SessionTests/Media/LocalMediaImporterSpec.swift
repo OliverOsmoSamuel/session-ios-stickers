@@ -1,6 +1,8 @@
 // Copyright © 2026 Session Stickers contributors. GPL-3.0.
 
 import Foundation
+import UIKit
+import UniformTypeIdentifiers
 import Quick
 import Nimble
 import ZIPFoundation
@@ -10,6 +12,49 @@ import ZIPFoundation
 class LocalMediaImporterSpec: AsyncSpec {
     override class func spec() {
         describe("local media batch intake") {
+            it("opens a shared ZIP for local confirmation and shows added media beside existing items") {
+                try await checkShare(cancel: false)
+            }
+
+            it("discards a shared export on Cancel without saving anything") {
+                try await checkShare(cancel: true)
+            }
+
+            it("checks generic shares by signature and never routes malformed ZIPs to a recipient") {
+                let root = try temporaryRoot()
+                defer { try? FileManager.default.removeItem(at: root) }
+                let url = try zip(root, entries: [("reaction.webp", webp)])
+                let provider = NSItemProvider(item: try Data(contentsOf: url) as NSData, typeIdentifier: UTType.data.identifier)
+                expect(SharedExport.provider(in: [provider]) === provider).to(beTrue())
+                let batch = try await SharedExport.load(provider)
+                expect(batch.candidates.map { $0.data }).to(equal([webp]))
+                let regular = NSItemProvider(item: webp as NSData, typeIdentifier: UTType.data.identifier)
+                do {
+                    _ = try await SharedExport.load(regular)
+                    fail("Ordinary file should return to the normal share path")
+                } catch SharedExport.Routing.ordinaryFile {}
+                regular.suggestedName = "broken.zip"
+                do {
+                    _ = try await SharedExport.load(regular)
+                    fail("Malformed ZIP must fail closed")
+                } catch is LocalMediaImporter.ImportError {}
+                regular.suggestedName = "_chat.txt"
+                do {
+                    _ = try await SharedExport.load(regular)
+                    fail("Text-only export must be rejected")
+                } catch SharedExport.Routing.missingMedia {}
+            }
+
+            it("routes ZIPs before sending and leaves ordinary images and web links alone") {
+                let image = NSItemProvider(item: png as NSData, typeIdentifier: UTType.png.identifier)
+                let link = NSItemProvider(item: NSURL(string: "https://example.org")!, typeIdentifier: UTType.url.identifier)
+                let archive = NSItemProvider(item: png as NSData, typeIdentifier: UTType.zip.identifier)
+                expect(SharedExport.provider(in: [image, link])).to(beNil())
+                expect(SharedExport.provider(in: [image, archive]) === archive).to(beTrue())
+                image.suggestedName = "Export.ZIP"
+                expect(SharedExport.provider(in: [image]) === image).to(beTrue())
+            }
+
             it("scans only selected exports, skips links and ignores ordinary photos and videos") {
                 let root = try temporaryRoot()
                 defer { try? FileManager.default.removeItem(at: root) }
@@ -158,6 +203,55 @@ class LocalMediaImporterSpec: AsyncSpec {
 
     private static let webp: Data = Data(base64Encoded: "UklGRh4AAABXRUJQVlA4TBEAAAAvAUAAEA8Q8x/zH4wJiOh/BAA=")!
     private static let png: Data = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAF0lEQVR4nAXBAQEAAAjDIG7/zhNE4TB4K/0DAeaNYUIAAAAASUVORK5CYII=")!
+
+    @MainActor
+    private static func checkShare(cancel: Bool) async throws {
+        let root = try temporaryRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let archive = try zip(root, entries: [
+            ("reaction.webp", webp), ("again.webp", webp), ("_chat.txt", webp),
+            ("photo.png", png), ("../out.webp", webp)
+        ])
+        let provider = NSItemProvider()
+        provider.registerFileRepresentation(forTypeIdentifier: UTType.zip.identifier,
+                                             fileOptions: [], visibility: .all) { reply in
+            reply(archive, false, nil)
+            return nil
+        }
+        let group = root.appendingPathComponent("group", isDirectory: true)
+        let app = LocalMediaLibrary(root: root.appendingPathComponent("private", isDirectory: true), sharedRoot: group)
+        _ = try await app.save(png)
+        var done = false
+        let screen = SharedExportController(provider: provider, library: LocalMediaLibrary(root: group)) { done = true }
+        screen.loadViewIfNeeded()
+        for _ in 0..<150 where !screen.addButton.isEnabled { try await Task.sleep(nanoseconds: 30_000_000) }
+        guard screen.addButton.isEnabled else { return fail("A shared ZIP should be ready for confirmation") }
+        expect(screen.addButton.currentTitle).to(equal("Add 1 to my library"))
+        expect(FileManager.default.fileExists(atPath: group.path)).to(beFalse())
+        if cancel {
+            screen.closeButton.sendActions(for: .touchUpInside)
+            expect(done).to(beTrue())
+            expect(FileManager.default.fileExists(atPath: group.path)).to(beFalse())
+            return
+        }
+        screen.addButton.sendActions(for: .touchUpInside)
+        for _ in 0..<150 where screen.closeButton.currentTitle != "Done" { try await Task.sleep(nanoseconds: 30_000_000) }
+        expect(screen.closeButton.currentTitle).to(equal("Done"))
+        let items = try await app.items()
+        expect(items.count).to(equal(2))
+        let names = try FileManager.default.contentsOfDirectory(atPath: group.path)
+        expect(names.count).to(equal(1))
+        guard let imported = items.first(where: { $0.url.pathExtension == "webp" }) else { return fail("Missing shared item") }
+        expect(try Data(contentsOf: imported.url)).to(equal(webp))
+        let duplicate = try await app.save(webp)
+        expect(duplicate).to(beNil())
+        try await app.remove(imported)
+        let after = try await app.items()
+        expect(after.count).to(equal(1))
+        _ = try await LocalMediaLibrary(root: group).save(webp)
+        try await app.reset()
+        expect(FileManager.default.fileExists(atPath: group.path)).to(beFalse())
+    }
 
     private static func temporaryRoot() throws -> URL {
         let url: URL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)

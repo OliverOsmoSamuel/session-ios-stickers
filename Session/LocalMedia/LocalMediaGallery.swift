@@ -58,16 +58,16 @@ final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
             barButtonSystemItem: .close, target: self, action: #selector(close)
         )
         let whatsApp = UIAction(title: "WhatsApp", image: UIImage(systemName: "bubble.left.and.bubble.right")) { [weak self] _ in
-            self?.pickFiles(forWhatsApp: true)
+            guard let self, !self.isImporting, self.presentedViewController == nil else { return }
+            let guide = WhatsAppImportGuide { [weak self] in self?.pickFiles(forWhatsApp: true) }
+            self.present(guide, animated: true)
         }
         let files = UIAction(title: "Files", image: UIImage(systemName: "folder")) { [weak self] _ in
             self?.pickFiles(forWhatsApp: false)
         }
         if #available(iOS 16.0, *) {
-            whatsApp.subtitle = "Auto-save stickers and GIFs from ZIPs or a folder"
+            whatsApp.subtitle = "Bring stickers and GIFs from a chat"
             files.subtitle = "Review and choose what to save"
-        } else {
-            whatsApp.title = "WhatsApp (auto-save)"
         }
         let importMenu = UIMenu(children: [whatsApp, files])
         navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Import", image: nil, primaryAction: nil, menu: importMenu)
@@ -130,6 +130,8 @@ final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
             spinner.centerXAnchor.constraint(equalTo: grid.centerXAnchor),
             spinner.centerYAnchor.constraint(equalTo: grid.centerYAnchor)
         ])
+        NotificationCenter.default.addObserver(self, selector: #selector(reloadItems),
+                                               name: UIApplication.didBecomeActiveNotification, object: nil)
         refresh()
         reloadItems()
     }
@@ -155,7 +157,7 @@ final class LocalMediaGallery: UIViewController, UICollectionViewDataSource,
 
     @objc private func tabChanged() { refresh() }
 
-    private func reloadItems() {
+    @objc private func reloadItems() {
         Task { [weak self, library] in
             do {
                 let items: [LocalMediaItem] = try await library.items()
@@ -447,4 +449,129 @@ private final class LocalMediaImportPreview: UIViewController {
         usesDarkPreview.toggle()
         imageView.backgroundColor = usesDarkPreview ? .black : .white
     }
+}
+
+/// The user controls the export in WhatsApp. No chat, phone number or account is passed to it.
+@MainActor
+final class WhatsAppImportGuide: UIViewController {
+    let openButton = UIButton(type: .system)
+    let savedButton = UIButton(type: .system)
+    var launch: (URL, @escaping @MainActor @Sendable (Bool) -> Void) -> Void = { url, completion in
+        UIApplication.shared.open(url, options: [:], completionHandler: completion)
+    }
+    private let savedExport: () -> Void
+    private let fallback = UILabel()
+
+    init(savedExport: @escaping () -> Void) {
+        self.savedExport = savedExport
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        if let sheet = sheetPresentationController { sheet.prefersGrabberVisible = true }
+        let scroll = UIScrollView()
+        let stack = UIStackView()
+        stack.axis = .vertical
+        stack.spacing = 18
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        scroll.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(scroll)
+        scroll.addSubview(stack)
+        let safe = view.safeAreaLayoutGuide
+        let content = scroll.contentLayoutGuide
+        NSLayoutConstraint.activate([
+            scroll.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
+            scroll.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
+            scroll.topAnchor.constraint(equalTo: safe.topAnchor),
+            scroll.bottomAnchor.constraint(equalTo: safe.bottomAnchor),
+            stack.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 22),
+            stack.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -22),
+            stack.topAnchor.constraint(equalTo: content.topAnchor, constant: 22),
+            stack.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -20),
+            stack.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor, constant: -44)
+        ])
+        func label(_ text: String, _ style: UIFont.TextStyle, color: UIColor = .label) -> UILabel {
+            let result = UILabel()
+            result.text = text
+            result.font = .preferredFont(forTextStyle: style)
+            result.adjustsFontForContentSizeCategory = true
+            result.numberOfLines = 0
+            result.textColor = color
+            return result
+        }
+        let close = UIButton(type: .close)
+        close.addTarget(self, action: #selector(cancel), for: .touchUpInside)
+        let header = UIStackView(arrangedSubviews: [label("Import from WhatsApp", .title2), close])
+        header.spacing = 10
+        header.alignment = .center
+        stack.addArrangedSubview(header)
+        let steps = [
+            ("Choose a chat", "For Favorites, send the stickers you want to yourself in WhatsApp first."),
+            ("Export with media", "Tap the chat name, scroll to Export Chat and choose Attach Media."),
+            ("Choose Session Stickers", "In the Share menu, look for the smile badge. Swipe across the apps and tap More if needed."),
+            ("Add to your library", "Check the counts, tap Add, then Done. Return here to see your stickers and GIFs.")
+        ]
+        for (offset, step) in steps.enumerated() {
+            let number = UIImageView(image: UIImage(systemName: "\(offset + 1).circle.fill",
+                                                       withConfiguration: UIImage.SymbolConfiguration(pointSize: 24)))
+            number.tintColor = .systemGreen
+            number.setContentHuggingPriority(.required, for: .horizontal)
+            number.setContentCompressionResistancePriority(.required, for: .horizontal)
+            let words = UIStackView(arrangedSubviews: [label(step.0, .headline), label(step.1, .body, color: .secondaryLabel)])
+            words.axis = .vertical
+            words.spacing = 3
+            let row = UIStackView(arrangedSubviews: [number, words])
+            row.alignment = .top
+            row.spacing = 12
+            stack.addArrangedSubview(row)
+        }
+        stack.addArrangedSubview(label("The export can contain your whole chat. If you see a recipient list, cancel. Import never asks who to send it to.", .footnote, color: .secondaryLabel))
+        var config = UIButton.Configuration.filled()
+        config.baseBackgroundColor = UIColor(red: 0.05, green: 0.91, blue: 0.53, alpha: 1)
+        config.baseForegroundColor = .black
+        config.buttonSize = .large
+        config.cornerStyle = .capsule
+        config.image = UIImage(systemName: "arrow.up.right")
+        config.imagePlacement = .trailing
+        config.imagePadding = 8
+        openButton.configuration = config
+        openButton.setTitle("Open WhatsApp", for: .normal)
+        openButton.accessibilityIdentifier = "openWhatsAppForExport"
+        openButton.addTarget(self, action: #selector(openWhatsApp), for: .touchUpInside)
+        stack.addArrangedSubview(openButton)
+        fallback.numberOfLines = 0
+        fallback.font = .preferredFont(forTextStyle: .footnote)
+        fallback.isHidden = true
+        stack.addArrangedSubview(fallback)
+        savedButton.setTitle("Use a saved ZIP or folder", for: .normal)
+        savedButton.accessibilityIdentifier = "chooseSavedWhatsAppExport"
+        savedButton.addTarget(self, action: #selector(useSaved), for: .touchUpInside)
+        savedButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+        stack.addArrangedSubview(savedButton)
+        stack.setCustomSpacing(2, after: savedButton)
+        let note = label("Automatically saves matching reactions from your selection.", .footnote, color: .secondaryLabel)
+        note.textAlignment = .center
+        stack.addArrangedSubview(note)
+    }
+
+    @objc private func openWhatsApp() {
+        guard let url = URL(string: "whatsapp://") else { return }
+        openButton.isEnabled = false
+        launch(url) { [weak self] opened in
+            guard let self else { return }
+            self.openButton.isEnabled = true
+            if opened { self.dismiss(animated: false) }
+            else {
+                self.fallback.text = "Couldn’t open WhatsApp. Open it manually or use a saved export below."
+                self.fallback.isHidden = false
+            }
+        }
+    }
+
+    @objc private func cancel() { dismiss(animated: true) }
+    @objc private func useSaved() { dismiss(animated: true, completion: savedExport) }
 }

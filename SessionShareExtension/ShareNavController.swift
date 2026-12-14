@@ -205,6 +205,23 @@ final class ShareNavController: UINavigationController {
     }
     
     private func showMainContent(userMetadata: ExtensionHelper.UserMetadata?) {
+        // Inspect the original providers before attachment filtering or recipient selection.
+        let providers = (extensionContext?.inputItems as? [NSExtensionItem] ?? []).flatMap { $0.attachments ?? [] }
+        if let archive = SharedExport.provider(in: providers) {
+            let library = userMetadata == nil ? nil : LocalMediaLibrary.groupDirectory.map { LocalMediaLibrary(root: $0) }
+            LocalMediaClip.clearStaging()
+            let screen = SharedExportController(provider: archive, library: library, ordinaryFile: { [weak self] in
+                self?.showSendContent(userMetadata: userMetadata)
+            }) { [weak self] in
+                self?.extensionContext?.completeRequest(returningItems: [], completionHandler: nil)
+            }
+            setViewControllers([screen], animated: false)
+            return
+        }
+        showSendContent(userMetadata: userMetadata)
+    }
+
+    private func showSendContent(userMetadata: ExtensionHelper.UserMetadata?) {
         let threadPickerVC: ThreadPickerVC = ThreadPickerVC(
             userMetadata: userMetadata,
             itemProviders: try? extractItemProviders(),

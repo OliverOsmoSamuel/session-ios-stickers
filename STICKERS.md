@@ -13,20 +13,26 @@ Use a disposable test account and Note to Self before trying a private chat. Sto
 3. Tap a saved item. Check Session’s normal preview, the recipient and any draft or quote. Cancel once, then reopen and press **Send**. Check the same item can be sent again.
 4. With a consenting test partner, repeat in each direction. Check static WebP, animated WebP, GIF and converted GIF on an unmodified client. Compare animation, transparency on light and dark backgrounds, size, replay and download after relaunch. Record sender and recipient observations separately.
 
-## Importing an export
+## Import from WhatsApp
 
-In WhatsApp, open the conversation’s info screen, select **Export Chat → Attach Media → Save to Files → On My iPhone**.
+1. In Session Stickers choose **+ → smile → Import → WhatsApp → Open WhatsApp**. Select the chat yourself. To bring specific Favorites over, send those stickers to your own WhatsApp chat first.
+2. Tap the chat name, scroll to **Export Chat** and choose **Attach Media**. In the iOS Share menu select **Session Stickers** with the smile badge. Look under **More** if needed. You can also start directly in WhatsApp.
+3. The import screen shows the number of stickers and GIFs it found. Tap **Add** to save them locally, or **Cancel** to save nothing. If you see contacts or a recipient list, cancel immediately. Never use the normal document-send button for a chat archive.
+4. Tap **Done**, return to Session Stickers and open the smile picker. Check both tabs. Touch and hold an item to remove it. If screen lock is enabled, the extension requires the normal unlock first.
 
-- Choose **+ → smile → Import → WhatsApp**. The system picker opens immediately. Select one or more exported ZIPs or a dedicated export folder. Matching stickers and GIFs are saved automatically from the entire selection, including subfolders and ZIPs inside that folder. Use **Stop** to keep only the items already added. The summary counts additions, duplicates, skipped files and failures.
-- Choose **Import → Files** to review individual items before saving. You can select the same ZIP here. To remove an imported item, touch and hold it in the gallery.
+The fork reserves recognized ZIP shares for local import, including ZIPs from Files. Share one export at a time. The extension inspects the temporary file while iOS provides it. It saves only confirmed reactions in the fork’s protected App Group and keeps existing in-app imports in place. The gallery combines both sources, hides identical copies, and removes both copies on deletion. Clip conversion or duplicates can reduce the final count.
 
-[iOS protects other apps’ private storage](https://support.apple.com/guide/security/security-of-runtime-process-sec15bfe098e/web). The WhatsApp option only scans [what you choose in Files](https://developer.apple.com/documentation/uikit/providing-access-to-directories). The fork saves no continuing access to the folder. WebP and GIF files from other sources can also match, so choose a dedicated folder. Avoid using the share extension or the normal document button for chat archives. Those actions are for sending files.
+### Saved exports
+
+If the Share menu does not work, choose **Save to Files → On My iPhone** in WhatsApp. In the guide choose **Use a saved ZIP or folder**. This automatically saves eligible media across the whole selection, including subfolders and ZIPs in a folder. Select a dedicated export folder. The fork does not retain folder access. To review individual items, choose **Import → Files** instead.
+
+[iOS protects other apps’ private storage](https://support.apple.com/en-ie/guide/security-pdf/sec15bfe098e/1/web/1). WhatsApp chooses which content to export. No permission gives this fork access to the entire WhatsApp library.
 
 The export may include the transcript, private photos and other people’s messages. The importer does not read the transcript contents, upload the archive or keep a copy. Delete the original export from Files yourself when finished, including Recently Deleted if appropriate. A cloud-backed Files provider can download a file on request. Choose local storage for an offline test. Never attach real exports to an issue.
 
 - WebP and static PNG go to Stickers. The GIFs tab collects original and converted GIFs. ZIPs and export folders only include PNGs whose names indicate stickers. Animated PNG is rejected because the standard PNG upload process would drop frames.
 - For ZIPs and export folders, MP4 filenames must contain `-GIF-` to be considered. For a different naming convention, choose a clip directly in Files. Use a single silent video track of at most ten seconds. Conversion uses up to 480 pixels on the long side and 10 frames per second. Color and timing can change.
-- Per import, allow up to 250 MiB of ZIPs, 2,000 archive entries, 2,000 folder entries, 100 candidates and 100 MiB of streamed media. A single input is limited to 10 MB. Images are limited to 2,048 pixels per dimension, 180 frames and 40 million total frame pixels. Clips also have a source pixel budget. Session’s encrypted upload limit still applies. Split larger exports or choose individual files.
+- Per import, allow up to 250 MiB of ZIPs, 2,000 archive entries, 2,000 folder entries, 100 candidates and 100 MiB of streamed media in the app. The Share extension allows 20 MiB of streamed media to limit memory use. Use the saved export option for larger batches. A single input is limited to 10 MB. Images are limited to 2,048 pixels per dimension, 180 frames and 40 million total frame pixels. Clips also have a source pixel budget. Session’s encrypted upload limit still applies. Split larger exports or choose individual files.
 - Names and file paths from the archive are never used as destination paths. The gallery stores selected media in the application sandbox with file protection and backup exclusion. The gallery is local to this installation. It provides no separate vault or app-level encryption for the saved library. GIF and WebP files can retain embedded metadata. Only import and send media you are comfortable sharing.
 
 ## Notifications on this iPhone
