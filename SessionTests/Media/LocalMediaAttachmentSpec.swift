@@ -1,6 +1,6 @@
 // Copyright © 2026 Session Stickers contributors. GPL-3.0.
 
-import Foundation
+import UIKit
 import Quick
 import Nimble
 import SessionUtilitiesKit
@@ -11,6 +11,10 @@ import UniformTypeIdentifiers
 
 class LocalMediaAttachmentSpec: AsyncSpec {
     override class func spec() {
+        it("opens the local gallery tabs and reaches single sticker review from the Files callback") {
+            try await testPicker()
+        }
+
         it("prepares independent repeat sends and round trips through Session attachment crypto") {
             let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
             defer { try? FileManager.default.removeItem(at: root) }
@@ -35,5 +39,59 @@ class LocalMediaAttachmentSpec: AsyncSpec {
                 expect(restored).to(equal(bytes))
             }
         }
+    }
+
+    @MainActor
+    private static func testPicker() async throws {
+        let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
+        let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow()
+        let gallery = LocalMediaGallery { _ in fail("Review must not send a sticker") }
+        let navigation = UINavigationController(rootViewController: gallery)
+        window.rootViewController = navigation
+        window.isHidden = false
+        defer {
+            navigation.dismiss(animated: false)
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+        gallery.loadViewIfNeeded()
+        window.layoutIfNeeded()
+        for _ in 0..<100 where gallery.view.window == nil {
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+        guard gallery.view.window != nil else { return fail("Gallery not attached to the test window") }
+        gallery.view.layoutIfNeeded()
+        guard let tabs = gallery.view.subviews.compactMap({ $0 as? UISegmentedControl }).first,
+              let button = gallery.navigationItem.rightBarButtonItem,
+              let selector = button.action else { return fail("Missing gallery controls") }
+        expect(tabs.titleForSegment(at: 0)).to(equal("Stickers"))
+        expect(tabs.titleForSegment(at: 1)).to(equal("My GIFs"))
+        tabs.selectedSegmentIndex = 1
+        tabs.sendActions(for: .valueChanged)
+        expect(button.isEnabled).to(beTrue())
+        guard UIApplication.shared.sendAction(selector, to: button.target, from: button, for: nil) else {
+            return fail("Import action not delivered")
+        }
+        for _ in 0..<100 where gallery.presentedViewController == nil {
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+        guard let picker = gallery.presentedViewController as? UIDocumentPickerViewController else {
+            return fail("Import must present Files")
+        }
+        expect(picker.allowsMultipleSelection).to(beTrue())
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".webp")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let bytes = Data(base64Encoded: "UklGRh4AAABXRUJQVlA4TBEAAAAvAUAAEA8Q8x/zH4wJiOh/BAA=")!
+        try bytes.write(to: url)
+        for _ in 0..<100 where picker.isBeingPresented { try await Task.sleep(nanoseconds: 50_000_000) }
+        gallery.documentPicker(picker, didPickDocumentsAt: [url])
+        for _ in 0..<160 {
+            if let preview = gallery.presentedViewController as? UINavigationController,
+               preview.topViewController?.navigationItem.rightBarButtonItem?.accessibilityIdentifier == "confirmLocalMediaImport" {
+                return
+            }
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+        fail("Sticker review did not appear")
     }
 }
