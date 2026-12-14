@@ -13,6 +13,12 @@ Let people on iPhone 12 and iPhone 16 reuse their own reactions from Files in Se
 5. Offer short silent MP4s labelled as GIFs in ZIPs and short silent MP4s explicitly chosen from Files. Treat names as hints only. Ignore ordinary archived videos. Convert selected clips on-device into looping GIFs for GIFs. Explain size or format failures and possible quality loss. Do not retain the original video.
 6. A stock client should receive a standard image or animated attachment. Stock rendering controls background and bubble shape. No new wire type, native sticker metadata, pack installation, auto-saving on receipt or protocol changes. Measure real delivery and rendering separately from local composition.
 
+## Follow-up acceptance
+
+- Both Import controls offer WhatsApp and Files. WhatsApp explains the export steps and selects a single ZIP. Files allows multiple supported items. Both routes use the same local review and validation.
+- Offer local notifications and an independent off switch in onboarding and notification settings. Keep production APNs disabled. Muting clears this installation’s pending and delivered notifications and badge while allowing synchronization. Include a local permission test and disclose background timing limits.
+- Use a wired development install when the next tester visits. Keep any future registered-device exports private.
+
 ## Responsibilities and interface
 
 | Component | Owns | Depends on |
