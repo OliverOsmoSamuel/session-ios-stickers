@@ -28,42 +28,45 @@ enum SharedExport {
             }
     }
 
+    /// A generic file can go back to normal sharing only after checking the ZIP signature.
+    private static func readExport(at url: URL, generic: Bool) throws -> LocalMediaBatch {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+
+        if isTranscript(url.lastPathComponent) { throw Routing.missingMedia }
+        if generic && url.pathExtension.lowercased() != "zip" {
+            let values = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+            guard values.isRegularFile == true, values.isSymbolicLink != true else {
+                throw LocalMediaImporter.ImportError.invalidArchive
+            }
+            let handle = try FileHandle(forReadingFrom: url)
+            defer { try? handle.close() }
+            let signature = try handle.read(upToCount: 2)
+            guard signature == Data([0x50, 0x4b]) else { throw Routing.ordinaryFile }
+        }
+        return try LocalMediaImporter.readSharedArchive(url)
+    }
+
     static func load(_ provider: NSItemProvider) async throws -> LocalMediaBatch {
+        if isTranscript(provider.suggestedName ?? "") { throw Routing.missingMedia }
         let zipType = provider.registeredTypeIdentifiers.first { UTType($0)?.conforms(to: .zip) == true }
         let generic = zipType == nil && !namedExport(provider)
-        if isTranscript(provider.suggestedName ?? "") { throw Routing.missingMedia }
-        let identifier = zipType ?? (provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier)
-            ? UTType.fileURL.identifier : UTType.data.identifier)
+        let useFileURL = zipType == nil && provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier)
         return try await withCheckedThrowingContinuation { continuation in
             let read: @Sendable (URL?, Error?) -> Void = { url, error in
                 guard let url, error == nil, url.isFileURL else {
                     continuation.resume(throwing: LocalMediaImporter.ImportError.invalidArchive)
                     return
                 }
-                let scoped = url.startAccessingSecurityScopedResource()
-                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-                // Consume the provider representation before iOS removes it. Never stage a chat ZIP.
-                continuation.resume(with: Result {
-                    if isTranscript(url.lastPathComponent) { throw Routing.missingMedia }
-                    if generic && url.pathExtension.lowercased() != "zip" {
-                        let values = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
-                        guard values.isRegularFile == true, values.isSymbolicLink != true else {
-                            throw LocalMediaImporter.ImportError.invalidArchive
-                        }
-                        let handle = try FileHandle(forReadingFrom: url)
-                        defer { try? handle.close() }
-                        let signature = try handle.read(upToCount: 2)
-                        guard signature == Data([0x50, 0x4b]) else { throw Routing.ordinaryFile }
-                    }
-                    return try LocalMediaImporter.readSharedArchive(url)
-                })
+                // The provider owns this file only until the callback returns.
+                continuation.resume(with: Result { try readExport(at: url, generic: generic) })
             }
-            if identifier == UTType.fileURL.identifier {
-                provider.loadItem(forTypeIdentifier: identifier, options: nil) { item, error in
+            if useFileURL {
+                provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier, options: nil) { item, error in
                     read(item as? URL, error)
                 }
             } else {
-                provider.loadFileRepresentation(forTypeIdentifier: identifier, completionHandler: read)
+                provider.loadFileRepresentation(forTypeIdentifier: zipType ?? UTType.data.identifier, completionHandler: read)
             }
         }
     }
@@ -145,6 +148,10 @@ final class SharedExportController: UIViewController {
             stack.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -24),
             closeButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44)
         ])
+        loadExport()
+    }
+
+    private func loadExport() {
         guard let library else {
             showResult("Import unavailable", "Open Session Stickers and finish setup. Then try sharing your export again.")
             return
@@ -157,29 +164,7 @@ final class SharedExportController: UIViewController {
                 let batch = try await SharedExport.load(provider)
                 let known = try await library.items()
                 guard let self, !Task.isCancelled else { return }
-                var seen = Set(known.map(\.id))
-                self.pending = batch.candidates.filter {
-                    seen.insert(LocalMediaLibrary.identifier($0.data)).inserted
-                }
-                self.spinner.stopAnimating()
-                let duplicates = batch.candidates.count - self.pending.count
-                let skipped = batch.skipped.values.reduce(0, +)
-                var note = "Duplicates · \(duplicates)    Skipped · \(skipped)"
-                if batch.skipped["Read limit"] != nil || batch.skipped["Candidate limit"] != nil {
-                    note += "\nFor larger exports, save the ZIP to Files and use the guide’s saved export option."
-                }
-                guard !self.pending.isEmpty else {
-                    self.showResult(duplicates > 0 ? "Already in your library" : "No stickers or GIFs found",
-                                    duplicates > 0 ? note : note + "\n" + Self.exportHelp)
-                    return
-                }
-                let stickers = self.pending.filter { $0.kind == .sticker }.count
-                let gifs = self.pending.count - stickers
-                self.heading.text = "Stickers · \(stickers)    GIFs · \(gifs)"
-                self.detail.text = note + "\n\nOnly supported reactions are saved. Short silent GIF clips are converted when you add them. The chat stays out of your library. Nothing is sent."
-                self.addButton.setTitle("Add \(self.pending.count) to my library", for: .normal)
-                self.addButton.isHidden = false
-                self.addButton.isEnabled = true
+                self.showPreview(batch, known: known)
             } catch SharedExport.Routing.ordinaryFile {
                 guard !Task.isCancelled, let self else { return }
                 if let ordinaryFile = self.ordinaryFile { ordinaryFile() }
@@ -192,6 +177,35 @@ final class SharedExportController: UIViewController {
                 self?.showResult("Couldn’t read this export", ((error as? LocalMediaImporter.ImportError)?.errorDescription ?? "Choose a WhatsApp chat ZIP.") + "\nSave it to Files and try the saved export option.")
             }
         }
+    }
+
+    private func showPreview(_ batch: LocalMediaBatch, known: [LocalMediaItem]) {
+        var seen = Set(known.map(\.id))
+        pending = batch.candidates.filter {
+            seen.insert(LocalMediaLibrary.identifier($0.data)).inserted
+        }
+        spinner.stopAnimating()
+        let duplicates = batch.candidates.count - pending.count
+        let skipped = batch.skipped.values.reduce(0, +)
+        var note = "Duplicates · \(duplicates)    Skipped · \(skipped)"
+        if batch.skipped["Read limit"] != nil || batch.skipped["Candidate limit"] != nil {
+            note += "\nFor larger exports, save the ZIP to Files and use the guide’s saved export option."
+        }
+        guard !pending.isEmpty else {
+            if duplicates > 0 {
+                showResult("Already in your library", note)
+            } else {
+                showResult("No stickers or GIFs found", note + "\n" + Self.exportHelp)
+            }
+            return
+        }
+        let stickers = pending.filter { $0.kind == .sticker }.count
+        let gifs = pending.count - stickers
+        heading.text = "Stickers · \(stickers)    GIFs · \(gifs)"
+        detail.text = note + "\n\nOnly supported reactions are saved. Short silent GIF clips are converted when you add them. The chat stays out of your library. Nothing is sent."
+        addButton.setTitle("Add \(pending.count) to my library", for: .normal)
+        addButton.isHidden = false
+        addButton.isEnabled = true
     }
 
     @objc private func addAll() {
