@@ -1,3 +1,13 @@
+# Session Stickers for iOS · unofficial fork
+
+This independent fork adds a local **Stickers** button beside GIFs, a **My GIFs** library and selected-media import from Files and WhatsApp chat ZIPs. It sends ordinary Session attachments. Production push is unavailable. This project is unaffiliated with Session Technology Foundation and WhatsApp.
+
+[Import and signing guide](STICKERS.md) · [Fork issues](https://github.com/OliverOsmoSamuel/session-ios-stickers/issues) · [Development PR](https://github.com/OliverOsmoSamuel/session-ios-stickers/pull/4) · [GPLv3 license](LICENSE)
+
+The upstream project information follows. Its App Store link installs stock Session.
+
+---
+
 # Session iOS
 
 [Download Session on the App Store](https://getsession.org/iphone)

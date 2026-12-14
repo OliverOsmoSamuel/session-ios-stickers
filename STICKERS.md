@@ -1,0 +1,41 @@
+# Session Stickers · unofficial iOS build
+
+This is an independent fork of [Session iOS 2.15.8](https://github.com/session-foundation/session-ios/releases/tag/2.15.8) by Session Technology Foundation. The upstream GPLv3 license and notices remain in place. This project is unaffiliated with Session and WhatsApp. It has no third-party production push support. Open the app to check for messages.
+
+## First test
+
+Use a disposable test account and Note to Self before trying a private chat. Stock Session and this app have separate identities and storage. The fork starts with its own onboarding. Keep recovery details private.
+
+1. Save a small transparent WebP or PNG in Files. In a conversation that permits uploads, tap **+ → Stickers → Import from Files**. The smile icon is next to GIFs. The existing GIFs action still uses Giphy.
+2. Pick one sticker, inspect the preview and choose **Import**. Switch between **Stickers** and **My GIFs**. Return after relaunch to check persistence. Touch and hold a saved item to remove it. Removing a library item leaves existing messages and the original file alone.
+3. Tap a saved item. Check Session’s normal preview, the recipient and any draft or quote. Cancel once, then reopen and press **Send**. Check the same item can be sent again.
+4. With a consenting test partner, repeat in each direction. Check static WebP, animated WebP, GIF and converted GIF on an unmodified client. Compare animation, transparency on light and dark backgrounds, size, replay and download after relaunch. Record sender and recipient observations separately.
+
+## Importing an export
+
+In WhatsApp, open the conversation’s info screen, select **Export Chat → Attach Media → Save to Files → On My iPhone**. Keep the ZIP intact. In Session Stickers open **+ → Stickers → Import** and select the ZIP. Review the items and select those you want. The import summary reports additions, duplicates and skips. If the provider returns multiple files, select the media directly. Avoid using the share extension or the normal document button for chat archives. Those actions are for sending files.
+
+The export may include the transcript, private photos and other people’s messages. The importer does not read the transcript contents, upload the archive or keep a copy. Delete the original export from Files yourself when finished, including Recently Deleted if appropriate. A cloud-backed Files provider can download a file on request. Choose local storage for an offline test. Never attach real exports to an issue.
+
+- WebP and static PNG go to Stickers. GIFs go to My GIFs. A ZIP only offers PNGs whose names indicate stickers. Animated PNG is rejected because the standard PNG upload process would drop frames.
+- For ZIPs, MP4 filenames must contain `-GIF-` to be considered. For a different naming convention, choose a clip directly in Files. Use a single silent video track of at most ten seconds. Conversion uses up to 480 pixels on the long side and 10 frames per second. Color and timing can change.
+- Per import, allow up to 250 MiB of ZIPs, 2,000 archive entries, 100 candidates and 100 MiB of streamed media. A single input is limited to 10 MB. Images are limited to 2,048 pixels per dimension, 180 frames and 40 million total frame pixels. Clips also have a source pixel budget. Session’s encrypted upload limit still applies. Split larger exports or choose individual files.
+- Names and file paths from the archive are never used as destination paths. The gallery stores selected media in the application sandbox with file protection and backup exclusion. The gallery is local to this installation. It provides no separate vault or app-level encryption for the saved library. GIF and WebP files can retain embedded metadata. Only import and send media you are comfortable sharing.
+
+## Transport and differences from a native sticker
+
+A saved item becomes an independent `PendingAttachment` with a neutral filename. The fork uses Session’s attachment approval, permission checks, pending upload and sending code. The recipient handles an ordinary media message. There is no new sticker message type, pack sync or guaranteed borderless presentation. Remote clients choose their own layout. Normal Session rules apply, including the [community upload exception](https://github.com/session-foundation/session-ios/blob/55ff78ff67d52fefe2751abec5e288d7f65e463d/SessionMessagingKit/Jobs/AttachmentUploadJob.swift#L331-L336). Never assume a community offers the privacy of a direct conversation.
+
+## Building alongside stock Session
+
+Read [BUILDING.md](BUILDING.md) for the original project and [the plan](tasks/plan.md) for simulator commands. Use the **Session** scheme and the locked Swift packages. The fork adds [ZIPFoundation 0.9.21](https://github.com/weichsel/ZIPFoundation/releases/tag/0.9.21) under MIT. Its notice ships in Settings. Local media UI strings are currently English.
+
+1. Open `Session.xcodeproj`. Use **Signing & Capabilities** and automatic signing for **Session**, **SessionShareExtension** and **SessionNotificationServiceExtension**. Choose the same paid team locally. Never commit the team selection. For a different team, choose a globally unique reverse-DNS base and replace the fork prefix consistently.
+2. For the configured team the base is `io.github.oliverosmosamuel.sessionstickers`. The extension suffixes are `.ShareExtension` and `.NotificationServiceExtension`. All three targets use `group.io.github.oliverosmosamuel.sessionstickers` and a shared keychain group consisting of the App Identifier Prefix and the base ID. The App Group must also match the fallback in `UserDefaultsType.swift`. Use literal App Group values because a build script reads them directly.
+3. In the App Groups panel click **+** to create the group once, then choose the existing group for both extensions. Confirm all three profiles include it. If a profile lacks that entitlement, reselect the group in Xcode and refresh signing. Keep Background Modes. Do not enable production Push Notifications or notification filtering to bypass a provisioning error.
+4. Connect and unlock the phone, trust the computer, enable Developer Mode, select the phone and press **Run**. Confirm the displayed app is **Session Stickers**. If prompted, allow development signing locally. Inspect signatures and all three embedded profiles before installation. Never install a build using stock IDs.
+5. For friends, collect registrations privately, verify each device is registered on the same team and use a valid Apple Distribution certificate. Archive the **Session** scheme for generic iOS with the release configuration and export **Ad Hoc** using matching profiles for the app and extensions. Verify each tester is included. Distribute only to the intended registered devices with the matching source and notices. Keep certificates, profiles, tester lists and binaries out of Git and public issues. See [Apple’s Ad Hoc guide](https://developer.apple.com/help/account/provisioning-profiles/create-an-ad-hoc-provisioning-profile/) and [App Groups guide](https://developer.apple.com/documentation/xcode/configuring-app-groups).
+
+## Review status
+
+Treat development signing, launching, importing, sending and receiving as distinct checks. Use the [fork PR](https://github.com/OliverOsmoSamuel/session-ios-stickers/pull/4) for current evidence. The [workflow](.github/workflows/local-media.yml) uses standard public macOS runners, no signing credentials and no uploaded builds. CodeQL only covers Swift compilation it observes. Passing scans cannot guarantee absence of defects.
