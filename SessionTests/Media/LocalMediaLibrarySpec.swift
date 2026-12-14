@@ -7,6 +7,7 @@ import Quick
 import Nimble
 import SessionUtilitiesKit
 import SessionMessagingKit
+import SessionNetworkingKit
 
 @testable import Session
 @testable import SessionUIKit
@@ -75,7 +76,17 @@ class LocalMediaLibrarySpec: AsyncSpec {
                 let library = LocalMediaLibrary(root: root)
                 let dependencies = Dependencies.createEmpty()
                 let previousConfig = SNUIKit.config
-                defer { SNUIKit.config = previousConfig }
+                let previousSize = SNUtilitiesKit.maxFileSize
+                let previousDimension = SNUtilitiesKit.maxValidImageDimension
+                defer {
+                    SNUIKit.config = previousConfig
+                    SNUtilitiesKit.configure(networkMaxFileSize: previousSize,
+                                             maxValidImageDimention: previousDimension, using: dependencies)
+                }
+                // Match AppSetup without starting the network or the job runner.
+                SNUtilitiesKit.configure(networkMaxFileSize: Network.maxFileSize,
+                                         maxValidImageDimention: ImageDataManager.DataSource.maxValidDimension,
+                                         using: dependencies)
                 await MainActor.run { SNUIKit.config = SessionSNUIKitConfig(using: dependencies) }
                 for bytes in [png(), gif(frameCount: 2)] + webPFixtures.compactMap({ Data(base64Encoded: $0) }) {
                     let saved = try await library.save(bytes).unwrap()

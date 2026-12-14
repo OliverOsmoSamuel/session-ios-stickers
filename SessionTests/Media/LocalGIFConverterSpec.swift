@@ -1,6 +1,6 @@
 // Copyright © 2026 Session Stickers contributors. GPL-3.0.
 
-import AVFoundation
+import Foundation
 import ImageIO
 import Quick
 import Nimble
@@ -13,7 +13,7 @@ class LocalGIFConverterSpec: AsyncSpec {
             it("creates an animated looping GIF with the video's rotated aspect ratio") {
                 let url: URL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension("mp4")
                 defer { try? FileManager.default.removeItem(at: url) }
-                try await movie(at: url, width: 640, height: 320)
+                try rotated.write(to: url)
                 let original: Data = try Data(contentsOf: url)
                 let data: Data = try await LocalGIFConverter.convert(url)
                 let source: CGImageSource = CGImageSourceCreateWithData(data as CFData, nil)!
@@ -31,7 +31,7 @@ class LocalGIFConverterSpec: AsyncSpec {
             it("rejects clips longer than ten seconds") {
                 let url: URL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension("mp4")
                 defer { try? FileManager.default.removeItem(at: url) }
-                try await movie(at: url, duration: 11)
+                try overlong.write(to: url)
                 do {
                     _ = try await LocalGIFConverter.convert(url)
                     fail("Long clip was accepted")
@@ -62,49 +62,46 @@ class LocalGIFConverterSpec: AsyncSpec {
         }
     }
 
-    private static func movie(at url: URL, width: Int = 64, height: Int = 32, duration: Double = 1) async throws {
-        let writer: AVAssetWriter = try AVAssetWriter(outputURL: url, fileType: .mp4)
-        let input: AVAssetWriterInput = AVAssetWriterInput(mediaType: .video, outputSettings: [
-            AVVideoCodecKey: AVVideoCodecType.h264,
-            AVVideoWidthKey: width,
-            AVVideoHeightKey: height
-        ])
-        input.transform = CGAffineTransform(rotationAngle: .pi / 2)
-        let adaptor: AVAssetWriterInputPixelBufferAdaptor = AVAssetWriterInputPixelBufferAdaptor(
-            assetWriterInput: input,
-            sourcePixelBufferAttributes: [
-                kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32ARGB,
-                kCVPixelBufferWidthKey as String: width,
-                kCVPixelBufferHeightKey as String: height
-            ]
-        )
-        writer.add(input)
-        guard writer.startWriting() else { throw fixtureError() }
-        writer.startSession(atSourceTime: .zero)
-        for index in 0..<6 {
-            var buffer: CVPixelBuffer?
-            guard CVPixelBufferCreate(kCFAllocatorDefault, width, height, kCVPixelFormatType_32ARGB, nil, &buffer) == kCVReturnSuccess,
-                  let pixelBuffer: CVPixelBuffer = buffer else { throw fixtureError() }
-            CVPixelBufferLockBaseAddress(pixelBuffer, [])
-            if let address: UnsafeMutableRawPointer = CVPixelBufferGetBaseAddress(pixelBuffer) {
-                memset(address, index.isMultiple(of: 2) ? 0xFF : 0x44, CVPixelBufferGetBytesPerRow(pixelBuffer) * height)
-            }
-            CVPixelBufferUnlockBaseAddress(pixelBuffer, [])
-            var waits: Int = 0
-            while !input.isReadyForMoreMediaData {
-                guard waits < 200, writer.status == .writing else { throw fixtureError() }
-                try await Task.sleep(nanoseconds: 10_000_000)
-                waits += 1
-            }
-            guard adaptor.append(pixelBuffer, withPresentationTime: CMTime(seconds: Double(index) * duration / 6, preferredTimescale: 600)) else { throw fixtureError() }
-        }
-        writer.endSession(atSourceTime: CMTime(seconds: duration, preferredTimescale: 600))
-        input.markAsFinished()
-        await writer.finishWriting()
-        guard writer.status == .completed else { throw fixtureError() }
-    }
-
-    private static func fixtureError() -> Error {
-        NSError(domain: "LocalGIFConverterSpec", code: 1)
-    }
+    // Synthetic H.264 clips avoid relying on a hardware encoder in the test runner.
+    // Blue 640 x 320, 90° display rotation, white square after half a second.
+    private static let rotated = Data(base64Encoded: """
+        AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAAIZnJlZQAAAX1tZGF0AAAAXGWIhAAS//7oyfzLLXnmdRqJlloPlacc
+        wj0dMOr1HKPkNoxF5REMAAADAAADAAADAMADoCxpdZEA3XgAAAZIANeEtCah1BcBqB3igjqFMIAQAAADAAADAAADABHRAAAAokGa
+        JGxBD/6qVQD9SbwAjK3QjnYlNrXIQb7/t68iIyQBVGdjJO4sAKuIErJ3uI4fF/vN9x7rWciI/TW6ba/9IekU1vd2/Tp/y4NBXGHM
+        1HLKrUHyLZAuxOLC++RG7wJ5UTAltB6f/P4qrnFFI9l7DyaF81DuSQ1+BPWm/9a/pf2qjeNBhdcLcFhNKxIz+wIfjXKKhWJTe4QT
+        Gj6lU6qXGEAUkAAAAB5BnkJ4gh8APZHWyL8FWTLgRfSeiQhCqjjsDu9wBN0AAAANAZ5hdEP/AAADAAAG9AAAAB4BnmNqQ/8AgqDS
+        DgWGmOgqPjqW/tpFSkR7QPrAEHEAAAAWQZplSahBaJlMCH///qmWAAADAAATsQAAA4Ntb292AAAAbG12aGQAAAAAAAAAAAAAAAAA
+        ADAAAAAwAAABAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAACAAACrXRyYWsAAABcdGtoZAAAAAMAAAAAAAAAAAAAAAEAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAA//8A
+        AAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAEAAAAACgAAAAUAAAAAAACRlZHRzAAAAHGVsc3QAAAAAAAAAAQAAMAAAABAAAAEAAAAA
+        AiVtZGlhAAAAIG1kaGQAAAAAAAAAAAAAAAAAADAAAAAwAFXEAAAAAAAtaGRscgAAAAAAAAAAdmlkZQAAAAAAAAAAAAAAAFZpZGVv
+        SGFuZGxlcgAAAAHQbWluZgAAABR2bWhkAAAAAQAAAAAAAAAAAAAAJGRpbmYAAAAcZHJlZgAAAAAAAAABAAAADHVybCAAAAABAAAB
+        kHN0YmwAAADAc3RzZAAAAAAAAAABAAAAsGF2YzEAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAACgAFAAEgAAABIAAAAAAAAAAEVTGF2
+        YzYzLjI0LjEwMCBsaWJ4MjY0AAAAAAAAAAAAAAAY//8AAAA2YXZjQwFkABb/4QAZZ2QAFqzZQKApsBEAAAMAAQAAAwAMDxYtlgEA
+        Bmjr48siwP34+AAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAALqAAAC6gAAAAYc3R0cwAAAAAAAAABAAAABgAACAAAAAAU
+        c3RzcwAAAAAAAAABAAAAAQAAAEBjdHRzAAAAAAAAAAYAAAABAAAQAAAAAAEAACgAAAAAAQAAEAAAAAABAAAAAAAAAAEAAAgAAAAA
+        AQAAEAAAAAAcc3RzYwAAAAAAAAABAAAAAQAAAAYAAAABAAAALHN0c3oAAAAAAAAAAAAAAAYAAABgAAAApgAAACIAAAARAAAAIgAA
+        ABoAAAAUc3RjbwAAAAAAAAABAAAAMAAAAGJ1ZHRhAAAAWm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAA
+        AAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNjMuMTYuMTAw
+        """, options: .ignoreUnknownCharacters)!
+    // Eleven seconds of green at 64 x 64.
+    private static let overlong = Data(base64Encoded: """
+        AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAAIZnJlZQAAAMxtZGF0AAAAKWWIhAAX//7ugr4FNs0QPwbKQsZQs3Pj
+        qgvTQvp0O6lRCtigFvVOqhmBAAAAC0GaJGxBf/7apqNAAAAACUGeQniC3wBfQQAAAAkBnmF0QV8AdEAAAAAJAZ5jakFfAHRBAAAA
+        EUGaaEmoQWiZTAgv//7apqNBAAAAC0GehkURLBb/AF9BAAAACQGepXRBXwB0QQAAAAkBnqdqQV8AdEAAAAASQZqqSahBbJlMFEwV
+        //7WpZtAAAAACQGeyWpBXwB0QQAAA75tb292AAAAbG12aGQAAAAAAAAAAAAAAAAAAAPoAAAq+AABAAABAAAAAAAAAAAAAAAAAQAA
+        AAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAC6HRyYWsAAABcdGto
+        ZAAAAAMAAAAAAAAAAAAAAAEAAAAAAAAq+AAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAEAA
+        AAAAQAAAAEAAAAAAACRlZHRzAAAAHGVsc3QAAAAAAAAAAQAAKvgAAIAAAAEAAAAAAmBtZGlhAAAAIG1kaGQAAAAAAAAAAAAAAAAA
+        AEAAAALAAFXEAAAAAAAtaGRscgAAAAAAAAAAdmlkZQAAAAAAAAAAAAAAAFZpZGVvSGFuZGxlcgAAAAILbWluZgAAABR2bWhkAAAA
+        AQAAAAAAAAAAAAAAJGRpbmYAAAAcZHJlZgAAAAAAAAABAAAADHVybCAAAAABAAABy3N0YmwAAAC/c3RzZAAAAAAAAAABAAAAr2F2
+        YzEAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAQABAAEgAAABIAAAAAAAAAAEVTGF2YzYzLjI0LjEwMCBsaWJ4MjY0AAAAAAAAAAAA
+        AAAY//8AAAA1YXZjQwFkAAr/4QAYZ2QACqzZRCbARAAAAwAEAAADAAg8SJZYAQAGaOvjyyLA/fj4AAAAABBwYXNwAAAAAQAAAAEA
+        AAAUYnRydAAAAAAAAACOAAAAAAAAABhzdHRzAAAAAAAAAAEAAAALAABAAAAAABRzdHNzAAAAAAAAAAEAAAABAAAAaGN0dHMAAAAA
+        AAAACwAAAAEAAIAAAAAAAQABQAAAAAABAACAAAAAAAEAAAAAAAAAAQAAQAAAAAABAAFAAAAAAAEAAIAAAAAAAQAAAAAAAAABAABA
+        AAAAAAEAAMAAAAAAAQAAQAAAAAAcc3RzYwAAAAAAAAABAAAAAQAAAAsAAAABAAAAQHN0c3oAAAAAAAAAAAAAAAsAAAAtAAAADwAA
+        AA0AAAANAAAADQAAABUAAAAPAAAADQAAAA0AAAAWAAAADQAAABRzdGNvAAAAAAAAAAEAAAAwAAAAYnVkdGEAAABabWV0YQAAAAAA
+        AAAhaGRscgAAAAAAAAAAbWRpcmFwcGwAAAAAAAAAAAAAAAAtaWxzdAAAACWpdG9vAAAAHWRhdGEAAAABAAAAAExhdmY2My4xNi4x
+        MDA=
+        """, options: .ignoreUnknownCharacters)!
 }
