@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5A4800000000000000000002 /* WhatsAppGuide.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 5A4800000000000000000001 /* WhatsAppGuide.mp4 */; };
 		5A4700000000000000000008 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 5A4700000000000000000007 /* ZIPFoundation */; };
 		5A4700000000000000000006 /* LocalGIFConverter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 925A3CC201902D6EC56DA20A /* LocalGIFConverter.swift */; };
 		5A4700000000000000000005 /* LocalMediaImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D3013D41A5DB8FB94058461 /* LocalMediaImporter.swift */; };
@@ -1835,6 +1836,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		5A4800000000000000000001 /* WhatsAppGuide.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = Session/LocalMedia/WhatsAppGuide.mp4; sourceTree = SOURCE_ROOT; };
 		5A4700000000000000000001 /* SharedExport.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Session/LocalMedia/SharedExport.swift; sourceTree = SOURCE_ROOT; };
 		25F58B94BEC98FEA256CE42F /* GetProStatusResponse.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GetProStatusResponse.swift; sourceTree = "<group>"; };
 		3430FE171F7751D4000EC51B /* GiphyAPI.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GiphyAPI.swift; sourceTree = "<group>"; };
@@ -4319,6 +4321,7 @@
 				34D1F04F1F7D45A60066283D /* GifPickerCell.swift */,
 				34BECE2F1F7ABCF800D7438D /* GifPickerLayout.swift */,
 				60319F89167169C85D7F353B /* LocalMediaLibrary.swift */,
+				5A4800000000000000000001 /* WhatsAppGuide.mp4 */,
 				5A4700000000000000000001 /* SharedExport.swift */,
 				FD7564D210A1F4716674CD11 /* LocalMediaGallery.swift */,
 				A762D2DCA98A427A158FD581 /* LocalMediaAttachment.swift */,
@@ -7106,6 +7109,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				FDF0DF902F511134000D6041 /* service-nodes-cache.json in Resources */,
+				5A4800000000000000000002 /* WhatsAppGuide.mp4 in Resources */,
 				FD86FDA32BC5020600EC251B /* PrivacyInfo.xcprivacy in Resources */,
 				34CF078A203E6B78005C4D61 /* end_call_tone_cept.caf in Resources */,
 				C3CA3AA2255CDADA00F4C6D4 /* english.txt in Resources */,

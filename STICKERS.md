@@ -15,10 +15,15 @@ Use a disposable test account and Note to Self before trying a private chat. Sto
 
 ## Import from WhatsApp
 
-1. In Session Stickers choose **+ → smile → Import → WhatsApp → Open WhatsApp**. Select the chat yourself. To bring specific Favorites over, send those stickers to your own WhatsApp chat first.
-2. Tap the chat name, scroll to **Export Chat** and choose **Attach Media**. In the iOS Share menu select **Session Stickers** with the smile badge. Look under **More** if needed. You can also start directly in WhatsApp.
-3. The import screen shows the number of stickers and GIFs it found. Tap **Add** to save them locally, or **Cancel** to save nothing. If you see contacts or a recipient list, cancel immediately. Never use the normal document-send button for a chat archive.
-4. Tap **Done**, return to Session Stickers and open the smile picker. Check both tabs. Touch and hold an item to remove it. If screen lock is enabled, the extension requires the normal unlock first.
+1. Tap **+ → smile → Import → WhatsApp**. Play **Watch walkthrough** for a 30-second offline demo or tap **Open WhatsApp**. You can also start directly in WhatsApp.
+2. Open a chat and tap the name at the top. Scroll past **Groups in common**. Choose the green **Export chat** row just above **Clear chat**.
+3. Choose **With selected media…**. For stickers only, turn off Photos, Videos, Audio and Documents. Leave **Stickers** on and tap **Export** at the top right. The ZIP can still contain chat text. For GIFs stored as clips, try including Videos. This can include private videos.
+4. Swipe left on the app row below the suggested contacts and tap **More**. Scroll to the bottom of the Apps list and tap **Session Stickers** with the smile badge. If it already appears in the app row, tap it directly.
+5. Check the counts, tap **Add**, then **Done** and return to the gallery. If asked to choose a recipient, cancel. Never use the normal document-send button for a chat archive. If screen lock is enabled, the extension requires the usual unlock.
+
+For quicker access next time, use [Apple’s Share menu settings](https://support.apple.com/guide/iphone/customize-sharing-options-iphc572ca489/27/ios/27) inside WhatsApp. Choose **More → Edit**, tap **+** next to Session Stickers and drag it near the top of Favorites. Save the change. This customizes the menu for WhatsApp.
+
+To bring individual WhatsApp Favorites over, send them to yourself in WhatsApp first, then export that chat.
 
 The fork reserves recognized ZIP shares for local import, including ZIPs from Files. Share one export at a time. The extension inspects the temporary file while iOS provides it. It saves only confirmed reactions in the fork’s protected App Group and keeps existing in-app imports in place. The gallery combines both sources, hides identical copies, and removes both copies on deletion. Clip conversion or duplicates can reduce the final count.
 

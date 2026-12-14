@@ -71,6 +71,7 @@ enum SharedExport {
 
 @MainActor
 final class SharedExportController: UIViewController {
+    private static let exportHelp = "In WhatsApp, tap the chat name → Export chat → With selected media… Leave Stickers on, then tap Export."
     private let provider: NSItemProvider
     private let library: LocalMediaLibrary?
     private let finish: () -> Void
@@ -169,7 +170,7 @@ final class SharedExportController: UIViewController {
                 }
                 guard !self.pending.isEmpty else {
                     self.showResult(duplicates > 0 ? "Already in your library" : "No stickers or GIFs found",
-                                    note + "\nTry Export Chat with Attach Media.")
+                                    duplicates > 0 ? note : note + "\n" + Self.exportHelp)
                     return
                 }
                 let stickers = self.pending.filter { $0.kind == .sticker }.count
@@ -185,7 +186,7 @@ final class SharedExportController: UIViewController {
                 else { self.showResult("No ZIP found", "Select a WhatsApp export with media.") }
             } catch SharedExport.Routing.missingMedia {
                 guard !Task.isCancelled else { return }
-                self?.showResult("This export has no media", "In WhatsApp, choose Export Chat and then Attach Media. Nothing was sent.")
+                self?.showResult("This export has no media", Self.exportHelp + " Nothing was sent.")
             } catch {
                 guard !Task.isCancelled else { return }
                 self?.showResult("Couldn’t read this export", ((error as? LocalMediaImporter.ImportError)?.errorDescription ?? "Choose a WhatsApp chat ZIP.") + "\nSave it to Files and try the saved export option.")

@@ -1,6 +1,7 @@
 // Copyright © 2026 Session Stickers contributors. All rights reserved.
 
 import UIKit
+import AVKit
 import UniformTypeIdentifiers
 import SDWebImage
 import SessionUIKit
@@ -454,6 +455,7 @@ private final class LocalMediaImportPreview: UIViewController {
 /// The user controls the export in WhatsApp. No chat, phone number or account is passed to it.
 @MainActor
 final class WhatsAppImportGuide: UIViewController {
+    let watchButton = UIButton(type: .system)
     let openButton = UIButton(type: .system)
     let savedButton = UIButton(type: .system)
     var launch: (URL, @escaping @MainActor @Sendable (Bool) -> Void) -> Void = { url, completion in
@@ -476,10 +478,12 @@ final class WhatsAppImportGuide: UIViewController {
         let scroll = UIScrollView()
         let stack = UIStackView()
         stack.axis = .vertical
-        stack.spacing = 18
+        stack.spacing = 14
         stack.translatesAutoresizingMaskIntoConstraints = false
         scroll.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(scroll)
+        view.addSubview(openButton)
+        openButton.translatesAutoresizingMaskIntoConstraints = false
         scroll.addSubview(stack)
         let safe = view.safeAreaLayoutGuide
         let content = scroll.contentLayoutGuide
@@ -487,7 +491,11 @@ final class WhatsAppImportGuide: UIViewController {
             scroll.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
             scroll.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
             scroll.topAnchor.constraint(equalTo: safe.topAnchor),
-            scroll.bottomAnchor.constraint(equalTo: safe.bottomAnchor),
+            scroll.bottomAnchor.constraint(equalTo: openButton.topAnchor, constant: -10),
+            openButton.leadingAnchor.constraint(equalTo: safe.leadingAnchor, constant: 22),
+            openButton.trailingAnchor.constraint(equalTo: safe.trailingAnchor, constant: -22),
+            openButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 48),
+            openButton.bottomAnchor.constraint(equalTo: safe.bottomAnchor, constant: -10),
             stack.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 22),
             stack.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -22),
             stack.topAnchor.constraint(equalTo: content.topAnchor, constant: 22),
@@ -509,27 +517,43 @@ final class WhatsAppImportGuide: UIViewController {
         header.spacing = 10
         header.alignment = .center
         stack.addArrangedSubview(header)
+        var watch = UIButton.Configuration.tinted()
+        watch.title = "Watch walkthrough · 0:30"
+        watch.image = UIImage(systemName: "play.circle.fill")
+        watch.imagePadding = 9
+        watch.baseForegroundColor = Self.guideGreen
+        watch.cornerStyle = .capsule
+        watchButton.configuration = watch
+        watchButton.accessibilityIdentifier = "watchWhatsAppGuide"
+        watchButton.accessibilityLabel = "Watch the 30-second WhatsApp walkthrough"
+        watchButton.addTarget(self, action: #selector(playGuide), for: .touchUpInside)
+        watchButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+        stack.addArrangedSubview(watchButton)
         let steps = [
-            ("Choose a chat", "For Favorites, send the stickers you want to yourself in WhatsApp first."),
-            ("Export with media", "Tap the chat name, scroll to Export Chat and choose Attach Media."),
-            ("Choose Session Stickers", "In the Share menu, look for the smile badge. Swipe across the apps and tap More if needed."),
-            ("Add to your library", "Check the counts, tap Add, then Done. Return here to see your stickers and GIFs.")
+            ("Find Export chat", "Tap the chat name at the top. Scroll past Groups in common."),
+            ("Choose With selected media…", "Leave only Stickers on, then tap Export."),
+            ("Tap More in the Share menu", "Swipe left on the app row below the contacts. Tap More, then scroll to the bottom and choose Session Stickers."),
+            ("Tap Add, then Done", "Check the count first. Cancel if asked to choose a recipient.")
         ]
         for (offset, step) in steps.enumerated() {
             let number = UIImageView(image: UIImage(systemName: "\(offset + 1).circle.fill",
                                                        withConfiguration: UIImage.SymbolConfiguration(pointSize: 24)))
-            number.tintColor = .systemGreen
+            number.tintColor = Self.guideGreen
             number.setContentHuggingPriority(.required, for: .horizontal)
             number.setContentCompressionResistancePriority(.required, for: .horizontal)
-            let words = UIStackView(arrangedSubviews: [label(step.0, .headline), label(step.1, .body, color: .secondaryLabel)])
+            let words = UIStackView(arrangedSubviews: [label(step.0, .headline), label(step.1, .subheadline, color: .secondaryLabel)])
             words.axis = .vertical
             words.spacing = 3
+            if offset < 2 {
+                words.setCustomSpacing(7, after: words.arrangedSubviews[1])
+                words.addArrangedSubview(example(media: offset == 1))
+            }
             let row = UIStackView(arrangedSubviews: [number, words])
             row.alignment = .top
             row.spacing = 12
             stack.addArrangedSubview(row)
         }
-        stack.addArrangedSubview(label("The export can contain your whole chat. If you see a recipient list, cancel. Import never asks who to send it to.", .footnote, color: .secondaryLabel))
+        stack.addArrangedSubview(label("For GIFs, try including Videos. This can add private clips. Even a stickers-only ZIP can contain chat text.", .footnote, color: .secondaryLabel))
         var config = UIButton.Configuration.filled()
         config.baseBackgroundColor = UIColor(red: 0.05, green: 0.91, blue: 0.53, alpha: 1)
         config.baseForegroundColor = .black
@@ -542,11 +566,10 @@ final class WhatsAppImportGuide: UIViewController {
         openButton.setTitle("Open WhatsApp", for: .normal)
         openButton.accessibilityIdentifier = "openWhatsAppForExport"
         openButton.addTarget(self, action: #selector(openWhatsApp), for: .touchUpInside)
-        stack.addArrangedSubview(openButton)
         fallback.numberOfLines = 0
         fallback.font = .preferredFont(forTextStyle: .footnote)
         fallback.isHidden = true
-        stack.addArrangedSubview(fallback)
+        stack.insertArrangedSubview(fallback, at: 1)
         savedButton.setTitle("Use a saved ZIP or folder", for: .normal)
         savedButton.accessibilityIdentifier = "chooseSavedWhatsAppExport"
         savedButton.addTarget(self, action: #selector(useSaved), for: .touchUpInside)
@@ -556,6 +579,101 @@ final class WhatsAppImportGuide: UIViewController {
         let note = label("Automatically saves matching reactions from your selection.", .footnote, color: .secondaryLabel)
         note.textAlignment = .center
         stack.addArrangedSubview(note)
+        stack.addArrangedSubview(label("For next time, tap More → Edit. Add Session Stickers to Favorites and drag it near the top.", .footnote, color: .secondaryLabel))
+
+    }
+
+    private static let guideGreen = UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.24, green: 0.88, blue: 0.56, alpha: 1)
+            : UIColor(red: 0.0, green: 0.43, blue: 0.25, alpha: 1)
+    }
+
+    /// Illustrations only. VoiceOver announces the example once, with no pretend controls.
+    private func example(media: Bool) -> UIView {
+        let card = UIStackView()
+        card.axis = .vertical
+        card.spacing = 5
+        card.isLayoutMarginsRelativeArrangement = true
+        card.directionalLayoutMargins = .init(top: 9, leading: 13, bottom: 9, trailing: 13)
+        card.backgroundColor = .secondarySystemBackground
+        card.layer.cornerRadius = 14
+        card.layer.cornerCurve = .continuous
+        card.isUserInteractionEnabled = false
+        card.isAccessibilityElement = true
+        card.accessibilityTraits = .image
+        card.accessibilityIdentifier = media ? "mediaTypesExample" : "exportChatExample"
+        card.accessibilityLabel = media
+            ? "Example. Photos, Videos, Audio and Documents off. Stickers on. Export at the top right."
+            : "Example. Choose the green Export chat row directly above Clear chat."
+        let rows = media ? ["Choose media types", "Photos", "Videos", "Audio", "Documents", "Stickers"] : ["Export chat", "Clear chat"]
+        for (index, text) in rows.enumerated() {
+            if index == 1 {
+                let divider = UIView()
+                divider.backgroundColor = .separator
+                divider.heightAnchor.constraint(equalToConstant: 0.5).isActive = true
+                card.addArrangedSubview(divider)
+            }
+            let caption = UILabel()
+            caption.numberOfLines = 0
+            caption.font = .preferredFont(forTextStyle: index == 0 || index == 5 ? .subheadline : .footnote)
+            caption.adjustsFontForContentSizeCategory = true
+            caption.text = text
+            let line = UIStackView(arrangedSubviews: [caption])
+            line.spacing = 8
+            line.alignment = .center
+            if !media {
+                caption.textColor = index == 0 ? Self.guideGreen : .systemRed
+                if index == 0 {
+                    let pointer = UIImageView(image: UIImage(systemName: "hand.tap.fill"))
+                    pointer.tintColor = Self.guideGreen
+                    pointer.setContentHuggingPriority(.required, for: .horizontal)
+                    line.addArrangedSubview(pointer)
+                }
+            } else if index == 0 {
+                let export = UILabel()
+                export.text = "Export"
+                export.font = .preferredFont(forTextStyle: .footnote)
+                export.adjustsFontForContentSizeCategory = true
+                export.textColor = Self.guideGreen
+                export.setContentHuggingPriority(.required, for: .horizontal)
+                export.setContentCompressionResistancePriority(.required, for: .horizontal)
+                line.addArrangedSubview(export)
+            } else {
+                let on = index == rows.count - 1
+                let track = UIView()
+                track.backgroundColor = on ? .systemGreen : .systemGray3
+                track.layer.cornerRadius = 8
+                let knob = UIView()
+                knob.backgroundColor = .white
+                knob.layer.cornerRadius = 6
+                knob.translatesAutoresizingMaskIntoConstraints = false
+                track.addSubview(knob)
+                NSLayoutConstraint.activate([
+                    track.widthAnchor.constraint(equalToConstant: 28),
+                    track.heightAnchor.constraint(equalToConstant: 16),
+                    knob.widthAnchor.constraint(equalToConstant: 12),
+                    knob.heightAnchor.constraint(equalToConstant: 12),
+                    knob.centerYAnchor.constraint(equalTo: track.centerYAnchor),
+                    knob.centerXAnchor.constraint(equalTo: track.centerXAnchor, constant: on ? 6 : -6)
+                ])
+                line.addArrangedSubview(track)
+            }
+            card.addArrangedSubview(line)
+        }
+        return card
+    }
+
+    @objc private func playGuide() {
+        guard presentedViewController == nil,
+              let url = Bundle.main.url(forResource: "WhatsAppGuide", withExtension: "mp4") else { return }
+        let controller = AVPlayerViewController()
+        controller.player = AVPlayer(url: url)
+        controller.modalPresentationStyle = .fullScreen
+        controller.allowsPictureInPicturePlayback = false
+        present(controller, animated: true) { [weak controller] in
+            controller?.player?.play()
+        }
     }
 
     @objc private func openWhatsApp() {
@@ -568,6 +686,8 @@ final class WhatsAppImportGuide: UIViewController {
             else {
                 self.fallback.text = "Couldn’t open WhatsApp. Open it manually or use a saved export below."
                 self.fallback.isHidden = false
+                self.view.subviews.compactMap { $0 as? UIScrollView }.first?.setContentOffset(.zero, animated: true)
+                UIAccessibility.post(notification: .announcement, argument: self.fallback.text)
             }
         }
     }

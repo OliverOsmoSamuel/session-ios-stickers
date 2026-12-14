@@ -1,6 +1,8 @@
 // Copyright © 2026 Session Stickers contributors. GPL-3.0.
 
 import UIKit
+import XCTest
+import AVKit
 import TestUtilities
 import Quick
 import Nimble
@@ -109,7 +111,57 @@ class LocalMediaAttachmentSpec: AsyncSpec {
         }
         guide.loadViewIfNeeded()
         expect(guide.openButton.currentTitle).to(equal("Open WhatsApp"))
+        func visibleText(_ view: UIView) -> [String] {
+            guard !view.isHidden else { return [] }
+            if let label = view as? UILabel, let text = label.text { return [text] }
+            return view.subviews.flatMap { visibleText($0) }
+        }
+        let guideText = visibleText(guide.view).joined(separator: " ")
+        for phrase in ["Groups in common", "Export chat", "Clear chat", "With selected media…",
+                       "Stickers", "Photos", "Videos", "Audio", "Documents", "Session Stickers", "More"] {
+            expect(guideText).to(contain(phrase))
+        }
+        expect(guideText).notTo(contain("Attach Media"))
         for _ in 0..<100 where guide.isBeingPresented { try await Task.sleep(nanoseconds: 50_000_000) }
+        guide.view.layoutIfNeeded()
+        func illustrations(_ view: UIView) -> [UIView] {
+            if view.accessibilityIdentifier?.hasSuffix("Example") == true { return [view] }
+            return view.subviews.flatMap { illustrations($0) }
+        }
+        let examples = illustrations(guide.view)
+        expect(examples.count).to(equal(2))
+        expect(examples.allSatisfy { !$0.isUserInteractionEnabled && $0.accessibilityLabel != nil && $0.bounds.height > 0 }).to(beTrue())
+        expect(guide.openButton.frame.maxY).to(beLessThanOrEqualTo(guide.view.bounds.maxY))
+        XCTContext.runActivity(named: "WhatsApp guide") { activity in
+            let renderer = UIGraphicsImageRenderer(bounds: guide.view.bounds)
+            let preview = renderer.image { context in guide.view.layer.render(in: context.cgContext) }
+            let image = XCTAttachment(image: preview)
+            image.name = "WhatsApp guide"
+            image.lifetime = .keepAlways
+            activity.add(image)
+        }
+        expect(guideText).to(contain("scroll to the bottom"))
+        guide.watchButton.sendActions(for: .touchUpInside)
+        for _ in 0..<120 where guide.presentedViewController == nil || guide.presentedViewController?.isBeingPresented == true {
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+        guard let viewer = guide.presentedViewController as? AVPlayerViewController,
+              let player = viewer.player, let item = player.currentItem,
+              let asset = item.asset as? AVURLAsset else { return fail("Missing walkthrough player") }
+        expect(asset.url.isFileURL).to(beTrue())
+        expect(asset.url.lastPathComponent).to(equal("WhatsAppGuide.mp4"))
+        let duration = try await asset.load(.duration)
+        expect(duration.seconds).to(beCloseTo(30, within: 0.1))
+        let audioTracks = try await asset.loadTracks(withMediaType: .audio)
+        expect(audioTracks).to(beEmpty())
+        for _ in 0..<120 where player.currentTime().seconds < 0.05 {
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+        expect(player.currentTime().seconds).to(beGreaterThan(0))
+        player.pause()
+        await withCheckedContinuation { completion in
+            viewer.dismiss(animated: false) { completion.resume() }
+        }
         var requested: URL?
         guide.launch = { url, completion in requested = url; completion(false) }
         guide.openButton.sendActions(for: .touchUpInside)
