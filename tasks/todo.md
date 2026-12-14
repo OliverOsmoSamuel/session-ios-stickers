@@ -5,7 +5,7 @@ Each line names its dependency and verification. Check only after observing the 
 - [x] 1. From 2.15.8, isolate app and extension IDs, group and keychain. Inspect all three products and entitlements for collisions and build both targets.
 - [ ] 2. After 1, distinguish app and extension labels, links and background tasks. Verify the fork label, group fallback, URL schemes and startup alongside stock.
 - [x] 3. After 2, save one validated WebP or PNG locally. Test invalid type, duplicates, protected persistence and restart with temporary storage.
-- [ ] 4. After 3, add Stickers beside GIFs and the two accessible local tabs. Use Files to import and reopen one sticker offline, check Giphy stays separate.
+- [ ] 4. After 3, add one button for the two accessible local tabs. Use Files to import and reopen one sticker offline, check each optional Giphy search stays in the chosen category.
 - [ ] 5. After 4, open normal approval from the gallery. Test encrypted size rejection, cancel, correct media type and second send without losing the saved original.
 - [ ] Checkpoint A. Run the actual composer entry on both sizes. Attempt local development signing and owner-device install after verifying isolation. Record launch and delivery independently.
 - [ ] 6. After 5, support animated WebP and GIF, alpha, multi-file review and removal. Decode synthetic frame and alpha samples before and after preparation. Check no unexpected persistence.

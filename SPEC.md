@@ -6,11 +6,11 @@ Let people on iPhone 12 and iPhone 16 reuse their own reactions from Files in Se
 
 ## Experience and acceptance
 
-1. In an eligible conversation tap **+ → Stickers** beside GIFs. Open a local gallery with **Stickers** and **My GIFs** tabs, accessible labels and an Import action even when empty. No Giphy consent or request is needed. Existing GIFs still opens the existing Giphy flow.
+1. In an eligible conversation tap **+ → Stickers and GIFs**. One smile button opens **Stickers** and **GIFs** tabs. Both show saved items and Import. Only an explicit online search uses Session’s Giphy consent flow and opens the selected catalog. Cancelling online search returns to the local picker.
 2. Select a WebP or PNG from Files. Show it in Stickers after confirmation, even after relaunch. Tap it to open normal Session attachment approval, cancel without sending or press Send. Preserve draft, quoting, upload permissions and size rules. Removing the saved item must leave sent history and the original file alone.
-3. Support static and animated WebP including transparency, PNG stickers, and actual GIFs in My GIFs. Show motion for animated items and verify transparency against contrasting backgrounds. Where a format fails, report that fact. Never silently flatten an animation.
+3. Support static and animated WebP including transparency, PNG stickers, and actual GIFs in GIFs. Show motion for animated items and verify transparency against contrasting backgrounds. Where a format fails, report that fact. Never silently flatten an animation.
 4. For batches use WhatsApp → Export Chat → Attach Media → Save to Files → On My iPhone. In the gallery choose the ZIP or select files directly. Preview candidates with explicit selection before persistence. Show import, duplicate and skip counts with reasons. Keep the source under user control. Explain that the original ZIP still contains chat data.
-5. Offer short silent MP4s labelled as GIFs in ZIPs and short silent MP4s explicitly chosen from Files. Treat names as hints only. Ignore ordinary archived videos. Convert selected clips on-device into looping GIFs for My GIFs. Explain size or format failures and possible quality loss. Do not retain the original video.
+5. Offer short silent MP4s labelled as GIFs in ZIPs and short silent MP4s explicitly chosen from Files. Treat names as hints only. Ignore ordinary archived videos. Convert selected clips on-device into looping GIFs for GIFs. Explain size or format failures and possible quality loss. Do not retain the original video.
 6. A stock client should receive a standard image or animated attachment. Stock rendering controls background and bubble shape. No new wire type, native sticker metadata, pack installation, auto-saving on receipt or protocol changes. Measure real delivery and rendering separately from local composition.
 
 ## Responsibilities and interface
