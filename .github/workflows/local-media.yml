@@ -13,7 +13,7 @@ env:
 jobs:
   codeql:
     name: Swift CodeQL
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 105
     permissions:
       contents: read
@@ -33,13 +33,13 @@ jobs:
           build-mode: manual
           dependency-caching: false
       - run: |
-          xcodebuild build -jobs 2 -project Session.xcodeproj -scheme Session -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/DerivedData" -disableAutomaticPackageResolution ARCHS=arm64 CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
+          xcodebuild build -jobs 2 -project Session.xcodeproj -scheme Session -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/DerivedData" -disableAutomaticPackageResolution ARCHS=x86_64 CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
       - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3
         with:
           category: /language:swift
   simulator:
     name: iPhone ${{ matrix.model }}
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 45
     strategy:
       fail-fast: false
