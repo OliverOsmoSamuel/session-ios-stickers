@@ -191,7 +191,7 @@ public final class NotificationServiceExtension: UNNotificationServiceExtension 
         let resultString: String = ConfigDump.Variant.groupVariants
             .map { "\($0): \(loadResult[$0] ?? false)" }
             .joined(separator: ", ")
-        Log.info(.cat, "Setup group \(info.metadata.accountId) config state (\(resultString)) for requestId: \(info.requestId).")
+        Log.info(.cat, "Set up group config state (\(resultString)) for requestId: \(info.requestId).")
         
         /// A subscription can outlive the group (eg. one removed by another device), so drop pushes for groups we no longer have
         /// rather than showing a generic notification which opens an empty conversation

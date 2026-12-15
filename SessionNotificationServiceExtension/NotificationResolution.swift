@@ -100,6 +100,6 @@ internal extension Network.PushNotification.NotificationMetadata {
     var messageOriginString: String {
         guard self != .invalid else { return "decryption failure" }
         
-        return "namespace \(namespace) for accountId \(accountId)"
+        return "namespace \(namespace)"
     }
 }
