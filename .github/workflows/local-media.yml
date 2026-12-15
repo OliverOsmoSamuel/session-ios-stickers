@@ -1,7 +1,7 @@
 name: Local media
 on:
   push:
-    branches: [main, feature/local-stickers]
+    branches: [main, feature/local-stickers, 'updates/session-*']
   workflow_dispatch:
 permissions:
   contents: read
