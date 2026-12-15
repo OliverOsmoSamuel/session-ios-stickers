@@ -7,7 +7,7 @@ permissions:
   contents: read
 concurrency:
   group: local-media-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/heads/updates/session-') }}
 env:
   DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
 jobs:
