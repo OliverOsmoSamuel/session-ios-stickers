@@ -40,7 +40,7 @@ jobs:
   simulator:
     name: iPhone ${{ matrix.model }}
     runs-on: macos-26-intel
-    timeout-minutes: 120
+    timeout-minutes: ${{ matrix.model == '16' && 240 || 120 }}
     strategy:
       fail-fast: false
       matrix:
