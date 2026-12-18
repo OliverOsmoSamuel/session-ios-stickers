@@ -1,6 +1,6 @@
 # Session Stickers · unofficial iOS build
 
-This is an independent fork of [Session iOS 2.15.9](https://github.com/session-foundation/session-ios/releases/tag/2.15.9) by Session Technology Foundation. The upstream GPLv3 license and notices remain in place. This project is unaffiliated with Session and WhatsApp. Local alerts are available. Production push is unavailable, so background alerts can arrive late.
+This is an independent fork of [Session iOS 2.15.10](https://github.com/session-foundation/session-ios/releases/tag/2.15.10) by Session Technology Foundation. The upstream GPLv3 license and notices remain in place. This project is unaffiliated with Session and WhatsApp. Local alerts are available. Production push is unavailable, so background alerts can arrive late.
 
 ## First test
 
