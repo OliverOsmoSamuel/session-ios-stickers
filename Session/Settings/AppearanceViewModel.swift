@@ -166,12 +166,8 @@ class AppearanceViewModel: SessionTableViewModel, NavigatableStateHolder, Observ
                             trailingAccessory: .radio(
                                 isSelected: (state.theme == theme)
                             ),
-                            onTap: { [dependencies = viewModel.dependencies] in
+                            onTap: {
                                 ThemeManager.updateThemeState(theme: theme)
-                                // Update trigger only if it's not set to true
-                                if !dependencies[defaults: .standard, key: .hasChangedTheme] {
-                                    dependencies[defaults: .standard, key: .hasChangedTheme] = true
-                                }
                             }
                         )
                     }

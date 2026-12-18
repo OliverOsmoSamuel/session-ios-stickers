@@ -1,19 +1,19 @@
 name: Local media
 on:
   push:
-    branches: [main, feature/local-stickers]
+    branches: [main, feature/local-stickers, 'updates/session-*']
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: local-media-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/heads/updates/session-') }}
 env:
   DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
 jobs:
   codeql:
     name: Swift CodeQL
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 105
     permissions:
       contents: read
@@ -33,14 +33,14 @@ jobs:
           build-mode: manual
           dependency-caching: false
       - run: |
-          xcodebuild build -jobs 2 -project Session.xcodeproj -scheme Session -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/DerivedData" -disableAutomaticPackageResolution ARCHS=arm64 CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
+          xcodebuild build -jobs 2 -project Session.xcodeproj -scheme Session -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/DerivedData" -disableAutomaticPackageResolution ARCHS=x86_64 CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
       - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3
         with:
           category: /language:swift
   simulator:
     name: iPhone ${{ matrix.model }}
-    runs-on: macos-26
-    timeout-minutes: 45
+    runs-on: macos-26-intel
+    timeout-minutes: ${{ matrix.model == '16' && 240 || 120 }}
     strategy:
       fail-fast: false
       matrix:
@@ -56,6 +56,7 @@ jobs:
           xcodebuild -version
           runtime=$(xcrun simctl list runtimes --json | python3 -c 'import sys,json; print(max((r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and r["name"].startswith("iOS ") and r["version"].startswith("26.")), key=lambda r: list(map(int,r["version"].split("."))))["identifier"])')
           device=$(xcrun simctl create 'Local media test' 'com.apple.CoreSimulator.SimDeviceType.iPhone-${{ matrix.model }}' "$runtime")
+          echo "SIMULATOR_ID=$device" >> "$GITHUB_ENV"
           args=(-project Session.xcodeproj -scheme Session -configuration Debug -destination "platform=iOS Simulator,id=$device" -derivedDataPath "$RUNNER_TEMP/DerivedData" -onlyUsePackageVersionsFromResolvedFile -parallel-testing-enabled NO COMPILER_INDEX_STORE_ENABLE=NO)
           xcodebuild test -jobs 2 "${args[@]}" -only-testing:SessionTests/LocalMediaLibrarySpec -only-testing:SessionTests/LocalMediaAttachmentSpec -only-testing:SessionTests/LocalGIFConverterSpec -only-testing:SessionTests/LocalMediaImporterSpec >"$RUNNER_TEMP/local-media.log" 2>&1 || {
             grep -E 'error:|^Test Case|^Testing failed|^Failing tests:' "$RUNNER_TEMP/local-media.log" | tail -100
@@ -66,6 +67,13 @@ jobs:
           for suite in LocalMediaLibrarySpec LocalMediaAttachmentSpec LocalGIFConverterSpec LocalMediaImporterSpec; do
             grep -q "Test Case .*$suite.* passed" "$RUNNER_TEMP/local-media.log"
           done
-          if [[ '${{ matrix.model }}' == '16' ]]; then
-            xcodebuild test-without-building "${args[@]}" -quiet
-          fi
+      - name: Run the full Session test plan on iPhone 16
+        if: matrix.model == '16'
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild test-without-building -project Session.xcodeproj -scheme Session -testPlan Session \
+            -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" -onlyUsePackageVersionsFromResolvedFile \
+            -parallel-testing-enabled NO COMPILER_INDEX_STORE_ENABLE=NO 2>&1 |
+            awk '/^Test Suite .* (started|passed|failed)|^Test Case .*failed|Executed [0-9]+ tests|error:|^Testing failed|^Failing tests:|TEST (SUCCEEDED|FAILED)/ {print; fflush()}'

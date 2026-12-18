@@ -1684,6 +1684,12 @@ class OnboardingSpec: AsyncSpec {
         
         // MARK: - Unread badge update
         describe("the unread badge update") {
+            beforeEach {
+                try await mockUserDefaults
+                    .when { $0.bool(forKey: UserDefaults.BoolKey.forkNotificationsMuted.rawValue) }
+                    .thenReturn(false)
+            }
+
             // MARK: -- with no user
             context("with no user") {
                 beforeEach {
